@@ -1,5 +1,11 @@
 # Instructions for Claude — HyOS990
 
+The Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build uses its own pinned LineageOS vendor,
+kernel fragment and DTBO, the HyperOS 4.0.5.0 donor, and the OrangeFox HyOS990 ramdisk.
+Its OTA configuration points to a prerelease in `bbeguinstl/HyOS990` for the `ota-z3s` branch.
+First-device boot testing takes priority over publishing that release.
+Build details and tester checks are in `docs/z3s.md`.
+
 Bluetooth A2DP dropped 15 s after playback started. The HyperOS stack's `ack_stream_started`
 only cancels the start timer on the AIDL branch. The `system/A2DP timer in HIDL HAL` module fixes
 the HIDL branch in the `com.android.bt` APEX. The user confirmed the connection no longer drops.

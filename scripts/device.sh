@@ -55,6 +55,7 @@ _hyos_read_conf() {
 hyos_load_device() {
     local d=$1
     hyos_device_valid "$d" || { echo "Error: unknown device '$d' (available: $(hyos_devices | tr '\n' ' '))." >&2; return 1; }
+    unset HYOS_DEV_AVB_VBMETA_SOURCE HYOS_DEV_OTA_RELEASE_TAG HYOS_DEV_OTA_RELEASE_REPO HYOS_DEV_OTA_RELEASE_BRANCH HYOS_DEV_HYPEROS_VERSION
     _hyos_read_conf "$HYOS_ROOT_DIR/devices/$d/device.conf" HYOS_DEV DEVICE MODEL PLATFORM VENDOR_CATALOG \
         VENDOR_CODENAME KERNEL_DEVICE_FRAGMENT KERNEL_DTBO_TABLE DTBO_NAME || return 1
     [[ $HYOS_DEV_DEVICE == "$d" ]] || { echo "Error: devices/$d/device.conf says DEVICE=$HYOS_DEV_DEVICE." >&2; return 1; }
@@ -64,6 +65,18 @@ hyos_load_device() {
         SUPER_SIZE SUPER_GROUP SUPER_GROUP_SIZE AVB_DIR AVB_VBMETA || return 1
     [[ $HYOS_PLAT_PLATFORM == "$HYOS_DEV_PLATFORM" ]] || { echo "Error: platform.conf of $HYOS_DEV_PLATFORM says PLATFORM=$HYOS_PLAT_PLATFORM." >&2; return 1; }
     export HYOS_DEVICE_DIR="$HYOS_ROOT_DIR/devices/$d" HYOS_PLATFORM_DIR="$HYOS_ROOT_DIR/platforms/$HYOS_DEV_PLATFORM"
+}
+
+hyos_ota_manifest() {
+    local manifest=$1
+    local upstream=https://github.com/At30c/HyOS990-OTA
+    if [[ -n ${HYOS_DEV_OTA_RELEASE_REPO:-} && $manifest == "$upstream"/releases/latest/download/* ]]; then
+        manifest="https://github.com/$HYOS_DEV_OTA_RELEASE_REPO${manifest#"$upstream"}"
+    fi
+    if [[ -n ${HYOS_DEV_OTA_RELEASE_TAG:-} ]]; then
+        manifest=${manifest/\/releases\/latest\/download\//\/releases\/download\/$HYOS_DEV_OTA_RELEASE_TAG\/}
+    fi
+    printf '%s' "${manifest//\{device\}/$HYOS_DEV_DEVICE}"
 }
 
 hyos_catalog() {

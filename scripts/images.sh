@@ -127,7 +127,7 @@ calc_id() { # calc_id PARTITION -> id
 # stamp_build_info.sh from ShitStockMod). The timestamp is the base of the OTAs: it only changes
 # when the content of some partition or the version (configs/version.conf) changes; otherwise it is reused.
 rom_state=$( { for part in $(printf '%s\n' "${!BASE[@]}" | LC_ALL=C sort); do printf '%s %s\n' "$part" "$(calc_id "$part")"; done
-    cat -- "$ROOT/configs/version.conf"; } | sha256sum | cut -c1-64)
+    cat -- "${HYOS_VERSION_CONF:-$ROOT/configs/version.conf}" "$HYOS_DEVICE_DIR/device.conf"; } | sha256sum | cut -c1-64)
 rom_stamp="$output/.stamps/rom" rom_ts=''
 if [[ -f $rom_stamp && $(sed -n 's/^state=//p' "$rom_stamp") == "$rom_state" ]]; then
     rom_ts=$(sed -n 's/^timestamp=//p' "$rom_stamp")

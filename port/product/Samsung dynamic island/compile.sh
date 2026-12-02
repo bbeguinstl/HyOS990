@@ -16,5 +16,9 @@ work="$HYOS_BUILD_DIR/HyosIslandOverlay"
 rm -rf -- "$work"
 mkdir -p -- "$HYOS_BUILD_DIR"
 cp -r -- "$HYOS_MODULE_DIR/overlay" "$work"
+if [[ $HYOS_DEVICE == z3s ]]; then
+    # Keep the same physical dimensions at 560 dpi as the original 588 dpi overlay.
+    sed -i 's/>28\.0dp</>29.4dp</g' "$work/res/values/dimens.xml"
+fi
 mkdir -p "$HYOS_OUTPUT_DIR/product/overlay"
 apktool b -q -o "$HYOS_OUTPUT_DIR/product/overlay/HyosIslandOverlay.apk" "$work"

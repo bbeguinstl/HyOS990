@@ -1,0 +1,2 @@
+ro.sf.lcd_density=560
+persist.miui.density_v2=560

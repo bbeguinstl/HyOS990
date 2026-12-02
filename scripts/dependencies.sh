@@ -207,6 +207,12 @@ declare -A HYOS_SOURCE=([lpunpack]=android-tools [lpmake]=android-tools [mkfs.er
 HYOS_LINEAGE_VENDOR_VERSION=lineage-24.0-20261121-nightly-y2s-signed
 HYOS_LINEAGE_VENDOR_URL=https://mirrorbits.lineageos.org/full/y2s/20261121/lineage-24.0-20261121-nightly-y2s-signed.zip
 HYOS_LINEAGE_VENDOR_SHA256=78ec9eb7066612d0933ab8fa9d2cb5524b7214e5921c25203588c64db22365d8
+# 22 November uses the same kernel revision and gralloc1 interface as the y2s port.
+HYOS_LINEAGE_Z3S_VERSION=lineage-24.0-20261122-nightly-z3s-signed
+HYOS_LINEAGE_Z3S_URL=https://mirrorbits.lineageos.org/full/z3s/20261122/lineage-24.0-20261122-nightly-z3s-signed.zip
+HYOS_LINEAGE_Z3S_SHA256=248d6ef979fefeaa75bab8a18673d7461cc550bdcfcceff72456334ee2293796
+HYOS_LINEAGE_Z3S_RECOVERY_URL=https://mirrorbits.lineageos.org/full/z3s/20261122/recovery.img
+HYOS_LINEAGE_Z3S_RECOVERY_SHA256=2d40ad6550a99a161c045531a2b9b71f2e80bd8a748e48a3a24c071ad99981e0
 HYOS_LINEAGE_KERNEL_URL=https://github.com/LineageOS/android_kernel_samsung_universal9830.git
 HYOS_LINEAGE_KERNEL_COMMIT=97369af7bbd66581d3e993fea083f3eed02d3c20
 HYOS_EXTREMEKRNL_URL=https://github.com/At30c/SSM_990v2BYEXTREME.git
@@ -221,7 +227,10 @@ HYOS_EXTREME_MKDTIMG_SHA256=fa6cdaa4eb6a6d99baabcac37799e4bc4f4a3ea7f2cb6acbabc3
 # this Android distribution with its executables and runtime libraries.
 HYOS_ANDROID_CLANG_VERSION=r450784d
 HYOS_ANDROID_CLANG_URL=https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/tags/android-13.0.0_r13/clang-r450784d.tar.gz
-HYOS_ANDROID_CLANG_SHA256=1700055d4bc494382326774dbd5f5ecfaa2893002c85c7f5da0ede635f5e4d58
+# Gitiles archive verified against the tag's clang-r450784d tree
+# (Git tree SHA-1 12362e20aad2323231ad6031de145fbbcc533df5).
+HYOS_ANDROID_CLANG_SHA256=ed9c3977d27c6fdb5e5435e76f20b610b0c7cdec8f911ca357a4cd8ec3cd4e66
+HYOS_ANDROID_CLANG_PREVIOUS_SHA256=1700055d4bc494382326774dbd5f5ecfaa2893002c85c7f5da0ede635f5e4d58
 HYOS_JQ_VERSION=1.8.1
 HYOS_YQ_VERSION=4.54.3
 # AOSP updater (lineage-23.2) prebuilt by UN1CA: salvogiangri/UN1CA, commit
@@ -499,11 +508,15 @@ hyos_clang_digest() {
     }) | sha256sum | cut -c1-64
 }
 
+hyos_clang_archive_ok() {
+    [[ $1 == "$HYOS_ANDROID_CLANG_SHA256" || $1 == "$HYOS_ANDROID_CLANG_PREVIOUS_SHA256" ]]
+}
+
 hyos_clang_ok() {
     local receipt="$HYOS_TOOLS_DIR/kernel/bin/android-clang.receipt" asset digest tool
     [[ -f $receipt && -d $HYOS_CLANG_DIR ]] || return 1
     read -r asset digest < "$receipt"
-    [[ $asset == "$HYOS_ANDROID_CLANG_SHA256" ]] || return 1
+    hyos_clang_archive_ok "$asset" || return 1
     for tool in clang clang++ ld.lld llvm-ar llvm-nm llvm-objcopy llvm-objdump llvm-readelf llvm-strip; do
         [[ -x $HYOS_CLANG_DIR/bin/$tool ]] || return 1
     done
@@ -518,11 +531,11 @@ hyos_install_android_clang() {
     cached="$HYOS_TOOLS_DIR/downloads/android-clang/${HYOS_ASSET_URL##*/}"
     mkdir -p -- "${cached%/*}"
     checksum=$( [[ -f $cached ]] && sha256sum < "$cached" || true)
-    if [[ ${checksum%% *} != "$HYOS_ASSET_HASH" ]]; then
+    if ! hyos_clang_archive_ok "${checksum%% *}"; then
         curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 \
             --connect-timeout 30 --output "$cached.part" "$HYOS_ASSET_URL" || return 1
         checksum=$(sha256sum < "$cached.part")
-        [[ ${checksum%% *} == "$HYOS_ASSET_HASH" ]] || { hyos_fail 'Wrong SHA-256 for android-clang.'; return 1; }
+        hyos_clang_archive_ok "${checksum%% *}" || { hyos_fail 'Wrong SHA-256 for android-clang.'; return 1; }
         mv -- "$cached.part" "$cached"
     fi
     staging=$(mktemp -d "$HYOS_TOOLS_DIR/.install.XXXXXX")
@@ -540,7 +553,7 @@ hyos_install_android_clang() {
     printf '#!/usr/bin/env bash\nexec "$(cd -- "${BASH_SOURCE[0]%%/*}/.." && pwd)/clang-%s/bin/clang" "$@"\n' \
         "$HYOS_ANDROID_CLANG_VERSION" > "$HYOS_TOOLS_DIR/kernel/bin/android-clang"
     chmod +x "$HYOS_TOOLS_DIR/kernel/bin/android-clang"
-    printf '%s %s\n' "$HYOS_ASSET_HASH" "$digest" > "$HYOS_TOOLS_DIR/kernel/bin/android-clang.receipt"
+    printf '%s %s\n' "${checksum%% *}" "$digest" > "$HYOS_TOOLS_DIR/kernel/bin/android-clang.receipt"
     hyos_clang_ok || { hyos_fail 'Clang installation does not match.'; return 1; }
 }
 
@@ -745,7 +758,9 @@ hyos_llvm_versioned() {
 }
 
 hyos_command_ok() {
-    if [[ " ${HYOS_AUDIO_DEV_PACKAGES[*]} " == *" $1 "* ]]; then
+    if [[ $1 == libjsoncpp-dev ]] && pkg-config --exists jsoncpp; then
+        return 0
+    elif [[ " ${HYOS_AUDIO_DEV_PACKAGES[*]} " == *" $1 "* ]]; then
         [[ $(dpkg-query -W -f='${Status}' "$1" 2>/dev/null) == 'install ok installed' ]]
     else
         command -v "$1" >/dev/null || hyos_llvm_versioned "$1" >/dev/null

@@ -8,6 +8,9 @@ and packaging. How the port works on the device is still being validated.
 **Installing on a phone:** see [docs/install.md](docs/install.md) (tester guide: bootloader unlock,
 OrangeFox, installation, updates, bug reports and the way back to the Samsung firmware).
 
+**Galaxy S20 Ultra Exynos:** see the [SM-G988B port guide](docs/z3s.md) for the z3s build,
+OrangeFox package and OTA channel.
+
 **Beta status:** [docs/beta-status.md](docs/beta-status.md) (what works and what does not). Bug reports:
 [Issues](https://github.com/At30c/HyOS990/issues).
 

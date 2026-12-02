@@ -143,6 +143,9 @@ if [[ $action == download ]]; then
 fi
 check_dependencies
 work=$(mktemp -d)
+if [[ $catalog == "$CATALOG" && $version == OS4.0.5.0.XPACNXM ]]; then
+    catalog="$ROOT/configs/hyperos-4.0.5.0.yml"
+fi
 if [[ $catalog == https://* ]]; then
     curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
         --retry 3 --connect-timeout 30 --max-time 120 --output "$work/catalog.yml" "$catalog"

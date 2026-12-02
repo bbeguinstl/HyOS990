@@ -89,7 +89,10 @@ pick() { local -a f=(); shopt -s nullglob; f=($1); shopt -u nullglob; (( ${#f[@]
 # of the factory boot and dtbo (partition size, algorithm, salt), taken from G986BXXSNHYB2.
 avb_dir="$ROOT/$HYOS_PLAT_AVB_DIR"
 stock_vbmeta="$avb_dir/$HYOS_PLAT_AVB_VBMETA"
-[[ -f $stock_vbmeta && -f $avb_dir/boot.toml && -f $avb_dir/dtbo.toml ]] || fail "AVB inputs missing in $avb_dir."
+if [[ ${HYOS_DEV_AVB_VBMETA_SOURCE:-} == lineage ]]; then
+    stock_vbmeta="$HYOS_OUT_DIR/extract/lineage/$HYOS_DEV_VENDOR_CODENAME/$(hyos_catalog VENDOR_VERSION)/stock/vbmeta.img"
+fi
+[[ -f $stock_vbmeta && -f $avb_dir/boot.toml && -f $avb_dir/dtbo.toml ]] || fail "AVB inputs missing: $stock_vbmeta or templates in $avb_dir."
 
 # Super layout of the platform (platforms/<platform>/platform.conf).
 SUPER_SIZE=$HYOS_PLAT_SUPER_SIZE GROUP=$HYOS_PLAT_SUPER_GROUP GROUP_SIZE=$HYOS_PLAT_SUPER_GROUP_SIZE
@@ -102,7 +105,8 @@ if ! flock -n "$package_lock"; then
 fi
 # Never deletes the directory of another run, including one from an earlier version.
 work=$(mktemp -d "$output/.work.XXXXXX")
-trap 'status=$?; if (( status != 0 )) && [[ -d $work ]]; then info "Temporary files kept for diagnosis: $work"; fi' EXIT
+zip_scratch=''
+trap 'status=$?; if [[ -n $zip_scratch ]]; then rm -rf -- "$zip_scratch"; fi; if (( status != 0 )) && [[ -d $work ]]; then info "Temporary files kept for diagnosis: $work"; fi' EXIT
 lz4_level=-9; $fast && lz4_level=-1
 br_level=6; $fast && br_level=1
 PARTS=()
@@ -123,6 +127,13 @@ if $with_kernel; then
     [[ ! -f $kernel/.hyos-kernel-incomplete ]] || fail "Incomplete kernel build in $kernel; run the kernel stage."
     for f in Image dtb.img dtbo.img; do [[ -f $kernel/$f ]] || fail "Incomplete kernel in $kernel ($f missing); run the kernel stage."; done
     [[ -f $boot_base ]] || fail "Boot base missing: $boot_base; run the kernel stage."
+    if [[ ${HYOS_DEV_AVB_VBMETA_SOURCE:-} == lineage ]]; then
+        grep -qx "device=$device" "$kernel/origin.txt" ||
+            fail "The supplied kernel is missing its $device build identity."
+        (cd "$kernel" && sha256sum -c --quiet SHA256SUMS) || fail 'Kernel checksums do not match.'
+        cmp -s -- "$boot_base" "${stock_vbmeta%/*}/boot.img" ||
+            fail "The supplied boot base differs from the pinned $device LineageOS image."
+    fi
     fstab="$port/fs/vendor/etc/fstab.exynos990"
     [[ -f $fstab ]] || fail "Port fstab missing: $fstab"
     [[ ! -e $port/state/incomplete ]] ||
@@ -293,7 +304,12 @@ transfer_list() { # transfer_list BLOCKS
 }
 build_zip() {
     local z="$work/zip" p size blocks name="HyOS990_${device}_$(date +%Y%m%d).zip"
+    local archive="$work/$name" compression_dir="$z"
     mkdir -p -- "$z/META-INF/com/google/android"
+    if [[ -n ${HYOS_PACKAGE_SCRATCH_DIR:-} ]]; then
+        zip_scratch=$(mktemp -d "$HYOS_PACKAGE_SCRATCH_DIR/.hyos-zip.XXXXXX")
+        compression_dir=$zip_scratch
+    fi
     # Build identity (version, timestamp) for scripts/ota_publish.sh, read from the system.img itself.
     if ! { dump.erofs --cat --path=/system/etc/hyos_build_info.txt "$images/system.img" > "$z/hyos_build_info.txt" 2>/dev/null \
             && grep -q '^timestamp=[0-9]\+$' "$z/hyos_build_info.txt"; }; then
@@ -318,8 +334,6 @@ build_zip() {
         (( size % 4096 == 0 )) || fail "$p.img is not a multiple of 4096 bytes."
         transfer_list "$blocks" > "$z/$p.transfer.list"
         : > "$z/$p.patch.dat"
-        hyos_progress "brotli $p" "$size" read "$images/$p.img" -- \
-            brotli -q "$br_level" -c "$images/$p.img" > "$z/$p.new.dat.br"
     done
     for f in boot.img dtbo.img vbmeta.img; do [[ -f $work/$f ]] && cp -- "$work/$f" "$z/$f"; done
     # Kernel slots (port/system/Kernel slots for the ShitBootloader, scripts/kernel_slot.sh): the boot
@@ -336,7 +350,7 @@ build_zip() {
         info "- boot: ShitBootloader loader, kernel slot image for CACHE and prism"
     fi
     {
-        printf 'ui_print(" ");\nui_print("HyOS990 for the S20+ (%s)");\nui_print(" ");\n' "$model"
+        printf 'ui_print(" ");\nui_print("HyOS990 for %s (SM-%s)");\nui_print(" ");\n' "$HYOS_DEV_NAME" "$model"
         printf 'if !is_substring("%s", getprop("ro.bootloader")) then\n    abort("This package is for the %s (ro.bootloader=" + getprop("ro.bootloader") + ").");\nendif;\n' "$model" "$model"
         # Result for the Updater (port/product/ROM updater): it reads /cache/recovery/last_status
         # after the reboot (INSTALL_SUCCESS, INSTALL_ERROR...), which the Xiaomi recovery writes and
@@ -377,8 +391,15 @@ build_zip() {
         last_status INSTALL_SUCCESS
         printf 'set_progress(1.000000);\nui_print("Done.");\n'
     } > "$z/META-INF/com/google/android/updater-script"
-    rm -f -- "$output/$name"
-    (cd -- "$z" && zip -q -0 -r "$output/$name" META-INF dynamic_partitions_op_list ./*.transfer.list ./*.patch.dat ./*.new.dat.br $(ls *.img 2>/dev/null) $(ls hyos_build_info.txt 2>/dev/null))
+    (cd -- "$z" && zip -q -0 -r "$archive" META-INF dynamic_partitions_op_list ./*.transfer.list ./*.patch.dat $(ls *.img 2>/dev/null) $(ls hyos_build_info.txt 2>/dev/null))
+    # Append one partition at a time to keep only one compressed image outside the ZIP.
+    for p in "${PARTS[@]}"; do
+        size=$(stat -c %s -- "$images/$p.img")
+        hyos_progress "brotli $p" "$size" read "$images/$p.img" -- \
+            brotli -q "$br_level" -c "$images/$p.img" > "$compression_dir/$p.new.dat.br"
+        (cd -- "$compression_dir" && zip -q -0 -g -m "$archive" "$p.new.dat.br")
+    done
+    mv -f -- "$archive" "$output/$name"
     info "- Recovery zip: $output/$name"
     recovery_zip="$output/$name"
 }

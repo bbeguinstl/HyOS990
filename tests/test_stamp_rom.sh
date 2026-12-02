@@ -8,17 +8,17 @@ failed() { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
 M="$ROOT/port/system/ROM identification"
 
 # Module: device props and contexts, on both targets; reapplication is refused.
-for target in y2s:SM-G986B y2slte:SM-G985F; do
+for target in y2s:SM-G986B y2slte:SM-G985F z3s:SM-G988B; do
     dev=${target%%:*} model=${target#*:}
     p="$work/$dev/fs/system"; mkdir -p "$p/system/etc/selinux"
     printf 'ro.build.version.incremental=OS4\n' > "$p/system/build.prop"
     printf 'ro.build.fingerprint u:object_r:build_prop:s0 exact string\n' > "$p/system/etc/selinux/plat_property_contexts"
     cp -r "$M/files/." "$p/"
-    HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev bash "$M/apply.sh"
+    HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev HYOS_DEV_MODEL=${model#SM-} bash "$M/apply.sh"
     grep -qx "ro.hyos.device=$dev" "$p/system/build.prop" || failed "ro.hyos.device in $dev"
     grep -qx "ro.hyos.model=$model" "$p/system/build.prop" || failed "ro.hyos.model in $dev"
     [[ $(grep -c '^ro\.hyos\.' "$p/system/etc/selinux/plat_property_contexts") == 6 ]] || failed "contexts in $dev"
-    if HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev bash "$M/apply.sh" 2>/dev/null; then failed "reapplication accepted in $dev"; fi
+    if HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev HYOS_DEV_MODEL=${model#SM-} bash "$M/apply.sh" 2>/dev/null; then failed "reapplication accepted in $dev"; fi
 done
 
 # Stamp: version, optional codename, timestamp, without duplicates.
@@ -50,4 +50,8 @@ if HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$port" --de
 printf 'VERSION=1.2\n' > "$conf"
 if HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$port" --device y2slte --timestamp 3000 2>/dev/null; then failed 'invalid version accepted'; fi
 grep -qx 'ro.hyos.timestamp=2000' "$prop" || failed 'refusal changed build.prop'
+printf 'VERSION=1.2.4\nOTA_MANIFEST=https://github.com/At30c/HyOS990-OTA/releases/latest/download/ota-{device}.json\n' > "$conf"
+HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$work/z3s" --device z3s --timestamp 3000
+grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990/releases/download/z3s/ota-z3s.json' \
+    "$work/z3s/fs/system/system/build.prop" || failed 'z3s release channel'
 echo 'test_stamp_rom: ok'

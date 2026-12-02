@@ -229,6 +229,9 @@ stage_download() {
 vb_out=${HYOS_OUT_DIR:-"$ROOT/out"} vb_dev=${device:-y2s}
 # Device and platform (devices/<device>/device.conf, platforms/<platform>/platform.conf).
 hyos_load_device "$vb_dev" || fail "device $vb_dev could not be loaded."
+if [[ -z $hyperos_version && $hyperos_latest == false && $hyperos_config == "$ROOT/configs/hyperos.conf" ]]; then
+    hyperos_version=${HYOS_DEV_HYPEROS_VERSION:-}
+fi
 vb_ver=$(sed -n "s/^${HYOS_DEV_VENDOR_CATALOG}_VERSION=//p" "$ROOT/scripts/dependencies.sh")
 [[ -n $vb_ver ]] || fail "${HYOS_DEV_VENDOR_CATALOG}_VERSION missing from scripts/dependencies.sh."
 vb_vendor="$vb_out/extract/lineage/$HYOS_DEV_VENDOR_CODENAME/$vb_ver"

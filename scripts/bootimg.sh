@@ -13,7 +13,7 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 help() {
     cat <<'EOF'
 Usage: scripts/bootimg.sh dt-table OUTPUT INPUT...
-       scripts/bootimg.sh boot-repack ORIGINAL OUTPUT [--kernel FILE] [--dtb FILE] [--ramdisk FILE] [--fatal-reboot-target bootloader|recovery] [--ab]
+       scripts/bootimg.sh boot-repack ORIGINAL OUTPUT [--kernel FILE] [--dtb FILE] [--ramdisk FILE] [--recovery-dtbo FILE] [--fatal-reboot-target bootloader|recovery] [--ab]
        scripts/bootimg.sh boot-unpack ORIGINAL DIRECTORY
        scripts/bootimg.sh boot-info FILE
 
@@ -87,20 +87,21 @@ boot_info() {
 }
 
 boot_repack() {
-    local orig=$1 out=$2 kernel='' dtb='' ramdisk='' fatal_target='' ab=false tmp off pages
+    local orig=$1 out=$2 kernel='' dtb='' ramdisk='' recovery_dtbo='' fatal_target='' ab=false tmp off
     shift 2
     while (( $# )); do
         case $1 in
             --kernel) kernel=${2:?}; shift 2 ;;
             --dtb) dtb=${2:?}; shift 2 ;;
             --ramdisk) ramdisk=${2:?}; shift 2 ;;
+            --recovery-dtbo) recovery_dtbo=${2:?}; shift 2 ;;
             --fatal-reboot-target) fatal_target=${2:?}; [[ $fatal_target == bootloader || $fatal_target == recovery ]] || fail "Invalid fatal target: $fatal_target"; shift 2 ;;
             # Virtual A/B: hyos.ab=1 makes the kernel (ExtremeKRNL patch 0017) pick the slot from misc.
             --ab) ab=true; shift ;;
             *) fail "Unknown option: $1" ;;
         esac
     done
-    [[ -n $kernel || -n $dtb || -n $ramdisk || -n $fatal_target || $ab == true ]] || fail 'Provide --kernel, --dtb or --ramdisk.'
+    [[ -n $kernel || -n $dtb || -n $ramdisk || -n $recovery_dtbo || -n $fatal_target || $ab == true ]] || fail 'No changes requested.'
     boot_fields "$orig"
     (( B_VER == 2 )) || fail "Header v$B_VER not supported (v2 only)."
     tmp=$(mktemp -d)
@@ -119,6 +120,7 @@ boot_repack() {
     [[ -z $kernel ]] || cp -- "$kernel" "$tmp/kernel"
     [[ -z $dtb ]] || cp -- "$dtb" "$tmp/dtb"
     [[ -z $ramdisk ]] || cp -- "$ramdisk" "$tmp/ramdisk"
+    [[ -z $recovery_dtbo ]] || cp -- "$recovery_dtbo" "$tmp/recovery_dtbo"
     local ks ds rs ss rds
     ks=$(stat -c %s "$tmp/kernel") rs=$(stat -c %s "$tmp/ramdisk") ss=$(stat -c %s "$tmp/second")
     rds=$(stat -c %s "$tmp/recovery_dtbo") ds=$(stat -c %s "$tmp/dtb")
@@ -132,6 +134,12 @@ boot_repack() {
     patch_at() { printf "$2" | dd of="$tmp/header" bs=1 seek="$1" conv=notrunc status=none; }
     patch_at 8 "$(esc_u32le "$ks")"
     patch_at 16 "$(esc_u32le "$rs")"
+    patch_at 1632 "$(esc_u32le "$rds")"
+    off=0
+    if (( rds > 0 )); then
+        off=$(( B_PAGE * (1 + (ks + B_PAGE - 1) / B_PAGE + (rs + B_PAGE - 1) / B_PAGE + (ss + B_PAGE - 1) / B_PAGE) ))
+    fi
+    patch_at 1636 "$(esc_u32le "$off")$(esc_u32le "$(( off >> 32 ))")"
     patch_at 1648 "$(esc_u32le "$ds")"
     local idbin='' i
     for (( i = 0; i < 40; i += 2 )); do idbin+="\\x${sha:i:2}"; done
@@ -193,7 +201,7 @@ boot_unpack() { # boot_unpack ORIGINAL DIRECTORY: kernel, ramdisk, second, recov
 case $1 in
     -h|--help) help ;;
     dt-table) shift; (( $# >= 2 )) || fail 'Usage: dt-table OUTPUT INPUT...'; dt_table "$@" ;;
-    boot-repack) shift; (( $# >= 2 )) || fail 'Usage: boot-repack ORIGINAL OUTPUT [--kernel FILE] [--dtb FILE] [--ramdisk FILE]'; boot_repack "$@" ;;
+    boot-repack) shift; (( $# >= 2 )) || fail 'Usage: boot-repack ORIGINAL OUTPUT [--kernel FILE] [--dtb FILE] [--ramdisk FILE] [--recovery-dtbo FILE]'; boot_repack "$@" ;;
     boot-unpack) shift; (( $# == 2 )) || fail 'Usage: boot-unpack ORIGINAL DIRECTORY'; boot_unpack "$@" ;;
     boot-info) shift; boot_info "${1:?}" ;;
     *) fail "Unknown command: $1" ;;

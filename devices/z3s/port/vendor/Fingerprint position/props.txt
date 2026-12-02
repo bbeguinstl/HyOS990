@@ -1,0 +1,4 @@
+# z3s LineageOS SystemUIOverlayDevice places the center at (720, 2500).
+# The 186 px icon corresponds to the 9 mm qbt2000 sensor at 48.38 um per pixel.
+@build.prop
+persist.vendor.sys.fp.fod.location.X_Y=627,2407

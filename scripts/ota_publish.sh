@@ -30,8 +30,8 @@ upload   Uploads the parts and the manifest of the last preparation to release <
          in configs/version.conf (https://github.com/OWNER/REPOSITORY/releases/...).
          Then runs save-base (HYOS_OTA_NO_SAVE_BASE=1 skips it).
 save-base  Copies the images of the last A/B OTA (scripts/ota_payload.sh origin.txt, hashes checked)
-         to out/ota/base/<version>/ with base.txt and SHA256SUMS, the base of the next
-         incremental, and deletes the older bases (only the last release is kept).
+         to out/ota/base/<device>/<version>/ with base.txt and SHA256SUMS, the base of the next
+         incremental, and deletes older bases for that device.
 
 The manifest only takes effect once the release is published as the latest:
   gh release edit <version> -R OWNER/REPOSITORY --draft=false --latest
@@ -54,11 +54,11 @@ while [[ $# -gt 0 ]]; do
     esac
     shift 2 || fail "Provide a value for $1."
 done
-hyos_device_valid "$device" || fail "Invalid device: $device"
+hyos_load_device "$device" || fail "Invalid device: $device"
 base="$HYOS_OUT_DIR/ota/$device"
 PART_SIZE=${HYOS_OTA_PART_SIZE:-$((2000 * 1024 * 1024))}  # HYOS_OTA_PART_SIZE: tests only
 
-store_root="$HYOS_OUT_DIR/ota/base"
+store_root="$HYOS_OUT_DIR/ota/base/$device"
 
 # entry ZIP NAME DEST: splits ZIP into DEST/NAME.NNN and prints the manifest object
 # {filename, size, md5, parts[, payload]}.
@@ -75,7 +75,7 @@ entry() {
     (( sum == size )) || fail "sum of parts ($sum) differs from the ZIP ($size)."
     # A/B OTA ZIP: the payload_properties.txt values and the offset of the stored payload.bin, for
     # the Updater's Payload object (FILEHASH, FILESIZE, METAHASH, METASIZE, BINOFFSET).
-    if unzip -Z1 -- "$zip" | grep -qx payload.bin; then
+    if unzip -Z -1 -- "$zip" payload.bin >/dev/null 2>&1; then
         local props lh nl el off
         props=$(unzip -p -- "$zip" payload_properties.txt)
         unzip -Z -v -- "$zip" payload.bin | grep -q 'compression method: *none (stored)' || fail 'payload.bin is not stored.'
@@ -103,7 +103,7 @@ prepare() {
         [[ -n $zip ]] || fail "No recovery ZIP in out/package/$device (run ./build.sh $device package --format zip)."
     fi
     [[ -f $zip ]] || fail "ZIP missing: $zip"
-    local info version ts zip_device dest full incs='[]' inc iv its bv bts iinfo
+    local info version ts zip_device dest full incs='[]' inc iv its inc_device bv bts iinfo
     info=$(unzip -p -- "$zip" hyos_build_info.txt 2>/dev/null) || \
         fail 'ZIP without hyos_build_info.txt (built before OTA support or without the system/ROM identification module).'
     version=$(sed -n 's/^version=//p' <<< "$info")
@@ -111,6 +111,9 @@ prepare() {
     zip_device=$(sed -n 's/^device=//p' <<< "$info")
     [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $ts =~ ^[0-9]+$ ]] || fail "Invalid hyos_build_info.txt: $info"
     [[ $zip_device == "$device" ]] || fail "ZIP is for $zip_device, not $device."
+    if [[ -n ${HYOS_DEV_OTA_RELEASE_TAG:-} ]]; then
+        unzip -Z -1 -- "$zip" payload.bin >/dev/null || fail "$device requires a Virtual A/B payload ZIP."
+    fi
     dest="$base/$version"
     [[ ! -e $dest ]] || fail "$dest already exists; version $version was already prepared (change VERSION or delete the directory)."
     mkdir -p -- "$dest"
@@ -123,10 +126,12 @@ prepare() {
         iinfo="${zip%/*}/ota_info_from_$bv.txt"
         [[ -f $iinfo ]] || fail "info file missing for ${inc##*/}: $iinfo"
         bts=$(sed -n 's/^base_timestamp=//p' "$iinfo")
-        iv=$(unzip -p -- "$inc" hyos_build_info.txt | sed -n 's/^version=//p')
-        its=$(unzip -p -- "$inc" hyos_build_info.txt | sed -n 's/^timestamp=//p')
+        iinfo=$(unzip -p -- "$inc" hyos_build_info.txt)
+        iv=$(sed -n 's/^version=//p' <<< "$iinfo")
+        its=$(sed -n 's/^timestamp=//p' <<< "$iinfo")
+        inc_device=$(sed -n 's/^device=//p' <<< "$iinfo")
         [[ $bv =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $bts =~ ^[0-9]+$ ]] || fail "invalid base in $iinfo"
-        [[ $iv == "$version" && $its == "$ts" ]] || fail "${inc##*/} is not the same build as ${zip##*/}."
+        [[ $iv == "$version" && $its == "$ts" && $inc_device == "$device" ]] || fail "${inc##*/} is not the same build as ${zip##*/}."
         (( bts < ts )) || fail "${inc##*/}: base $bts is not older than $ts."
         printf -- '- Incremental from %s (%s)\n' "$bv" "$bts" >&2
         incs=$(jq -c --argjson e "$(entry "$inc" "HyOS990_${device}_${version}_from_${bv}.zip" "$dest")" \
@@ -179,25 +184,36 @@ save_base() {
 
 upload() {
     [[ -L $base/latest && -d $base/latest ]] || fail "Nothing prepared for $device (run prepare)."
-    local dir version manifest
+    local dir version manifest tag
     dir=$(readlink -f -- "$base/latest"); version=${dir##*/}
     manifest="$dir/ota-$device.json"
     [[ -f $manifest ]] || fail "manifest missing: $manifest"
     if [[ -z $repo ]]; then
-        local url; url=$(sed -n 's/^OTA_MANIFEST=//p' "$ROOT/configs/version.conf" | tail -1)
+        local url
+        url=$(hyos_ota_manifest "$(sed -n 's/^OTA_MANIFEST=//p' "${HYOS_VERSION_CONF:-$ROOT/configs/version.conf}" | tail -1)")
         [[ $url =~ ^https://github\.com/([^/]+/[^/]+)/releases/ ]] || \
             fail 'Provide --repo OWNER/REPOSITORY (OTA_MANIFEST does not point to GitHub releases).'
         repo=${BASH_REMATCH[1]}
     fi
     [[ $repo =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || fail "Invalid repository: $repo"
-    if ! gh release view "$version" -R "$repo" >/dev/null 2>&1; then
-        gh release create "$version" -R "$repo" --draft --title "HyOS990 $version" \
+    tag=${HYOS_DEV_OTA_RELEASE_TAG:-$version}
+    if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
+        local -a release_options=(--draft)
+        [[ -z ${HYOS_DEV_OTA_RELEASE_TAG:-} ]] || release_options+=(--prerelease --latest=false)
+        [[ -z ${HYOS_DEV_OTA_RELEASE_BRANCH:-} ]] || release_options+=(--target "$HYOS_DEV_OTA_RELEASE_BRANCH")
+        gh release create "$tag" -R "$repo" "${release_options[@]}" --title "HyOS990 $version for $device" \
             --notes "HyOS990 $version for $device. System update for the HyOS990 Updater (virtual A/B); these parts are not a recovery ZIP. Fresh installs and bug reports: https://github.com/At30c/HyOS990 (docs/install.md, Issues)."
     fi
-    local files=("$dir"/HyOS990_*.zip.[0-9][0-9][0-9] "$manifest")
-    gh release upload "$version" -R "$repo" --clobber "${files[@]}"
-    printf -- '- Uploaded to %s (release %s, draft). To make it live in the Updater:\n  gh release edit %s -R %s --draft=false --latest\n' \
-        "$repo" "$version" "$version" "$repo" >&2
+    local files=("$dir"/HyOS990_*.zip.[0-9][0-9][0-9])
+    gh release upload "$tag" -R "$repo" --clobber "${files[@]}"
+    gh release upload "$tag" -R "$repo" --clobber "$manifest"
+    if [[ -n ${HYOS_DEV_OTA_RELEASE_TAG:-} ]]; then
+        printf -- '- Device OTA channel: %s/%s. To activate the channel if still a draft:\n  gh release edit %s -R %s --draft=false --prerelease --latest=false\n' \
+            "$repo" "$tag" "$tag" "$repo" >&2
+    else
+        printf -- '- Uploaded to %s (release %s). To make it live in the Updater:\n  gh release edit %s -R %s --draft=false --latest\n' \
+            "$repo" "$tag" "$tag" "$repo" >&2
+    fi
     [[ ${HYOS_OTA_NO_SAVE_BASE:-} == 1 || ! -f $dir/origin.txt ]] || save_base
 }
 

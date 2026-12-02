@@ -1,0 +1,12 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1285,6 +1285,9 @@
+                 .write_all(&buf[..n])
+                 .with_context(|| format!("Failed to write blob {}/{}", i + 1, all_temp_files.len()))?;
+         }
++        drop(reader);
++        fs::remove_file(temp_path)
++            .with_context(|| format!("Failed to release blob {}", i + 1))?;
+         write_pb.set_position((i + 1) as u64);
+     }
+ 

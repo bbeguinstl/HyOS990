@@ -30,7 +30,8 @@ BUILD_APT=(git cmake make clang)
 BASE="$HYOS_TOOLS_DIR/erofs-utils"
 SRC_DIR="$BASE/src"
 BIN_DIR="$BASE/bin"
-RECEIPT="$EROFS_COMMIT ${EROFS_TARGETS[*]}"
+METADATA_PATCH="$ROOT/patches/tools/erofs-utils/0001-export-android-metadata.patch"
+RECEIPT="$EROFS_COMMIT ${EROFS_TARGETS[*]} $(git hash-object "$METADATA_PATCH")"
 LOG() { printf '%s\n' "$*"; }
 
 # [ Logic from the original make.sh (BUILD, CHECK_TOOLS, GET_CMAKE_FLAGS, steps)
@@ -137,6 +138,9 @@ LOG "Building erofs-utils ${EROFS_COMMIT:0:12}: ${EROFS_TARGETS[*]}"
 install_build_deps
 fetch_source
 [[ $(git -C "$SRC_DIR" rev-parse HEAD) == "$EROFS_COMMIT" ]] || { printf 'Error: erofs-utils commit mismatch.\n' >&2; exit 1; }
+if ! git -C "$SRC_DIR" apply --reverse --check "$METADATA_PATCH"; then
+    git -C "$SRC_DIR" apply "$METADATA_PATCH"
+fi
 BUILD erofs-utils "$SRC_DIR" step_configure step_compile step_install
 "$BIN_DIR/mkfs.erofs" --help 2>&1 | grep -q -- '--fs-config-file' || { printf 'Error: mkfs.erofs without --fs-config-file.\n' >&2; exit 1; }
 printf '%s\n' "$RECEIPT" > "$BIN_DIR/.receipt"

@@ -1,0 +1,57 @@
+diff --git a/fsck/main.c b/fsck/main.c
+index f56a812..3dc14bf 100644
+--- a/fsck/main.c
++++ b/fsck/main.c
+@@ -965,6 +965,38 @@ verify:
+ 	return ret;
+ }
+ 
++/* Export Android image metadata before host ownership and xattr restrictions
++ * can alter it. The caller enables this only for a fresh extraction. */
++static int hyos_export_inode(struct erofs_inode *inode)
++{
++	const char *path = fsckcfg.extract_path;
++	static const char *keys[] = { "security.selinux", "security.capability" };
++	unsigned char value[256];
++	unsigned int i;
++	int len, j;
++
++	if (strpbrk(path, "\t\r\n"))
++		return -EINVAL;
++	printf("I\t%s\t%u\t%u\t%o\n", path, inode->i_uid,
++	       inode->i_gid, inode->i_mode & 07777);
++	for (i = 0; i < ARRAY_SIZE(keys); ++i) {
++		len = erofs_getxattr(inode, keys[i], (char *)value, sizeof(value));
++		if (len == -ENODATA || len == -ENOATTR)
++			continue;
++		if (len < 0)
++			return len;
++		printf("%c\t%s\t", i ? 'C' : 'S', path);
++		if (i) {
++			for (j = 0; j < len; ++j)
++				printf("%02x", value[j]);
++		} else {
++			printf("%.*s", len, (const char *)value);
++		}
++		putchar('\n');
++	}
++	return ferror(stdout) ? -EIO : 0;
++}
++
+ static int erofsfsck_check_inode(erofs_nid_t pnid, erofs_nid_t nid)
+ {
+ 	int ret;
+@@ -993,6 +1025,13 @@ static int erofsfsck_check_inode(erofs_nid_t pnid, erofs_nid_t nid)
+ 	if (ret && ret != -ECANCELED)
+ 		goto out;
+ 
++	if (fsckcfg.extract_path && !erofs_is_packed_inode(&inode) &&
++	    getenv("HYOS_EROFS_METADATA")) {
++		ret = hyos_export_inode(&inode);
++		if (ret)
++			goto out;
++	}
++
+ 	if (fsckcfg.check_decomp && fsckcfg.dump_xattrs) {
+ 		ret = erofsfsck_dump_xattrs(&inode);
+ 		if (ret)

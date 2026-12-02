@@ -125,7 +125,7 @@ for target in y2s y2slte; do
     if grep -qx super.img.lz4 "$work/members"; then exit 1; fi
     tar -xOf "${packages[0]}" userdata.img.lz4 | lz4 -dc > "$work/embedded-zip"
     unzip -p "$work/embedded-zip" META-INF/com/google/android/updater-script > "$work/edify"
-    grep -q "HyOS990 for the S20+ ($([[ $target == y2s ]] && printf G986B || printf G985F))" "$work/edify"
+    grep -q "HyOS990 for Galaxy S20+ .* (SM-$([[ $target == y2s ]] && printf G986B || printf G985F))" "$work/edify"
     grep -q 'assert(package_extract_file("boot.img"' "$work/edify"
     [[ $(sha256sum < "$work/embedded-zip") == $(sha256sum < "$HYOS_OUT_DIR/package/$target/HyOS990_${target}_$(date +%Y%m%d).zip") ]]
 done

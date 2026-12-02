@@ -5,6 +5,7 @@
 set -Eeuo pipefail
 root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
 source "$root/scripts/dependencies.sh"
+source "$root/scripts/device.sh"
 install_audio() (
     vendor="$port/fs/vendor"
     result=${1:?Provide the audio build result directory}
@@ -151,7 +152,7 @@ port=''
 out_dir=''
 while (( $# )); do
     case $1 in
-        y2s|y2slte) device=$1; shift ;;
+        [a-z0-9]*) device=$1; shift ;;
         --install) install=true; shift ;;
         --stage|--jobs|--port-dir|--output)
             (( $# >= 2 )) || { printf 'Error: missing value for %s.\n' "$1" >&2; exit 2; }
@@ -161,11 +162,15 @@ while (( $# )); do
             esac
             shift 2 ;;
         --help|-h)
-            printf 'Usage: bash scripts/audio_build.sh [y2s|y2slte] [--stage host|generate|build|all|install] [--install] [--jobs N] [--port-dir DIR] [--output DIR]\n'
+            printf 'Usage: bash scripts/audio_build.sh [DEVICE] [--stage host|generate|build|all|install] [--install] [--jobs N] [--port-dir DIR] [--output DIR]\n'
             exit 0 ;;
         *) printf 'Error: unknown option: %s\n' "$1" >&2; exit 2 ;;
     esac
 done
+hyos_device_valid "$device" || { printf 'Error: invalid device: %s.\n' "$device" >&2; exit 2; }
+[[ $build_stage == host || $device == y2s || $device == y2slte ]] || {
+    printf 'Error: only the host generator is supported for %s.\n' "$device" >&2; exit 2;
+}
 [[ $build_stage =~ ^(host|generate|build|all|install)$ && $jobs =~ ^[1-9][0-9]*$ ]] || {
     printf 'Error: invalid stage or number of jobs.\n' >&2; exit 2;
 }

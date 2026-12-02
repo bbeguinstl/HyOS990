@@ -120,7 +120,7 @@ extraction_present() {
 record_extraction() {
     local temp scope mode=fs digest
     temp=$(mktemp "$destination/.stamps/.files.XXXXXX")
-    (cd -- "$destination"; for scope in fs config partitions package; do
+    (cd -- "$destination"; for scope in fs config partitions package stock; do
         [[ ! -d $scope ]] || find "$scope" -print0
     done) > "$temp"
     mv -- "$temp" "$destination/.stamps/extract.files"
@@ -206,16 +206,23 @@ describe_filesystems() {
 
 split_super() {
     local super=$1 staging="$destination/partitions.tmp" raw magic
-    [[ -f $super ]] || fail "super.img not found in package/: ${super#"$destination"/}"
     rm -rf -- "$staging"
     mkdir -p -- "$staging"
-    raw=$super
-    magic=$(od -An -tx1 -N 4 -- "$super" | tr -d ' \n')
-    if [[ $magic == 3aff26ed ]]; then
-        raw="$destination/super.raw.img"
-        hyos_progress "Converting sparse super" "$(stat -c %s -- "$super")" read "$super" -- \
-            simg2img "$super" "$raw"
+    raw="$destination/super.unsparse.img"
+    if [[ ! -f $raw ]]; then
+        [[ -f $super ]] || fail "super.img not found in package/: ${super#"$destination"/}"
+        magic=$(od -An -tx1 -N 4 -- "$super" | tr -d ' \n')
+        if [[ $magic == 3aff26ed ]]; then
+            hyos_progress "Converting sparse super" "$(stat -c %s -- "$super")" read "$super" -- \
+                simg2img "$super" "$raw.tmp"
+            mv -- "$raw.tmp" "$raw"
+        else
+            raw=$super
+        fi
     fi
+    # Keep the completed raw conversion for retries and release the sparse copy
+    # before lpunpack writes another set of partition images.
+    [[ $raw == "$super" ]] || remove_intermediate "$super"
     hyos_progress "Splitting super partitions" "$(stat -c %s -- "$raw")" read "$raw" -- \
         bash -c 'lpunpack "$1" "$2" >&2' _ "$raw" "$staging"
     describe_filesystems "$staging"
@@ -240,6 +247,11 @@ finalize_extraction() {
         avbroot avb unpack -q -i "$img" --output-info "$destination/config/avb/$name.toml" --no-output-raw \
             --log-level warn || fail "Unreadable AVB metadata in ${img##*/}."
     done
+    # The Virtual A/B packager needs the original first-stage ramdisk after extraction.
+    if [[ -f $destination/package/images/init_boot.img ]]; then
+        mkdir -p -- "$destination/stock"
+        mv -- "$destination/package/images/init_boot.img" "$destination/stock/init_boot.img"
+    fi
     rm -f -- "$destination"/partitions/*.img
     chmod -R u+rwX -- "$destination/package" 2>/dev/null || true
     rm -rf -- "$destination/package"
@@ -275,7 +287,8 @@ if [[ $skip_fs == true ]]; then
     info 'Level 3 (partition contents) skipped by --skip-filesystems.'
 else
     info '==> Level 3: unpacking the partition contents'
-    "$ROOT/scripts/unpack_partitions.sh" "$destination"
+    HYOS_PRUNE_PARTITION_IMAGES=$([[ $keep == true ]] && printf 0 || printf 1) \
+        "$ROOT/scripts/unpack_partitions.sh" "$destination"
     finalize_extraction
 fi
 record_extraction

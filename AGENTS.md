@@ -1,5 +1,36 @@
 # HyOS990 project guidelines and record
 
+- 02/12/2026 — Galaxy S20 Ultra Exynos port for SM-G988B (`z3s`).
+  - Added the device configuration, seven DTBO entries, panel density and fingerprint position.
+    Pinned the Xiaomi 17 Ultra `OS4.0.5.0.XPACNXM` donor and the z3s LineageOS 24.0 build of
+    22 November. Its manifest pins kernel revision `97369af7bbd6` and its vendor includes the
+    gralloc1 HAL used by the existing HyOS990 graphics modules. The 29 November build switched
+    to gralloc4 and the bridge correctly refused it. The z3s kernel uses the existing
+    `z3s.config` and the HyOS990 platform series.
+  - The port keeps misc-based Virtual A/B, FBE with metadata encryption, the boot control HAL
+    and the eight dynamic partitions. The fresh-install ZIP checks SM-G988B. The OTA client
+    for z3s uses the prerelease in `bbeguinstl/HyOS990` targeting the `ota-z3s` branch.
+    Incremental base storage and package identity checks are device-specific.
+  - Added an OrangeFox z3s tree staging script in the recovery repository and Odin packaging
+    using the pinned z3s header, kernel and device trees. The compatible CI ramdisk has the
+    HyOS990 FBE, logical partition mapping and MTP fixes. The z3s vendor's TEE files are used.
+    The HIDL gatekeeper's seven vendor link inputs matched the established recovery byte for byte.
+  - Cloud extraction used the EROFS metadata exporter because FUSE mounting was unavailable.
+    It recovered filesystem owners, modes, SELinux labels and capabilities without root.
+    Extracted images and copied payload blobs are released during packaging to limit disk use.
+    The new Clang archive matches the tag's full Git tree; the previous archive hash stays valid.
+  - Verified the donor MD5, LineageOS SHA-256, DTBO table, recovery and boot patch levels,
+    eSIM LPA signature, build plan, and the dependency, extractor, packager, stamp and OTA
+    regression suites. Device validation still needs an SM-G988B. See `docs/z3s.md`.
+  - Built `HyOS990_z3s_20261202.zip` and `OrangeFox_z3s_recovery.tar`. Verified the installer
+    model and slot guards, all eight compressed partition images against their build outputs,
+    the kernel and device trees, the shared vbmeta, and the recovery signature and image hash.
+    The extractor now preserves the donor's `stock/init_boot.img` for packaging.
+    The verified OTA copy of that image restored the local input after the Fastboot archive
+    was removed. Its first-stage init matched the exact hash required by the HyperOS patch.
+    The manifest branch has been prepared. OTA asset publication is deferred until
+    the ROM boots on the device.
+
 - 29/11/2026 — Build 0.2.0 for the beta (user: "faça logo isso para agilizamos o beta").
   - `system/Temporary debugging` disabled (`ro.adb.secure=0` no longer shipped; ADB asks for
     authorization again). Its RC forcing `persist.sys.usb.config=adb` was a USB fix for the

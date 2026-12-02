@@ -78,13 +78,14 @@ ioff=$(jq -r '.builds[0].incrementals[0].payload.offset' "$m")
 ls "$HYOS_OUT_DIR/ota/y2slte/1.2.5/HyOS990_y2slte_1.2.5_from_1.2.4.zip.001" >/dev/null || failed 'incremental parts'
 echo 'OK: incremental entry (base, name, MD5, parts and payload)'
 
-# save-base: the images of the OTA become out/ota/base/<version>, the older base is deleted.
-mkdir -p "$HYOS_OUT_DIR/ota/base/1.2.4"; : > "$HYOS_OUT_DIR/ota/base/1.2.4/base.txt"
+# save-base replaces only older bases for the same device.
+mkdir -p "$HYOS_OUT_DIR/ota/base/"{y2slte,z3s}"/1.2.4"
 bash "$ROOT/scripts/ota_publish.sh" save-base --device y2slte 2>/dev/null || failed 'save-base'
-b="$HYOS_OUT_DIR/ota/base/1.2.5"
+b="$HYOS_OUT_DIR/ota/base/y2slte/1.2.5"
 grep -qx 'version=1.2.5' "$b/base.txt" && grep -qx 'timestamp=1795000200' "$b/base.txt" || failed 'base.txt'
 (cd "$b" && sha256sum --quiet -c SHA256SUMS) || failed 'saved base hashes'
-[[ ! -e $HYOS_OUT_DIR/ota/base/1.2.4 ]] || failed 'older base kept'
+[[ ! -e $HYOS_OUT_DIR/ota/base/y2slte/1.2.4 ]] || failed 'older base kept'
+[[ -d $HYOS_OUT_DIR/ota/base/z3s/1.2.4 ]] || failed 'other device base removed'
 # A changed image (rebuilt after the OTA) is refused.
 rm -rf "$b"; head -c 10 /dev/urandom >> "$work/img/vendor.img"
 ! bash "$ROOT/scripts/ota_publish.sh" save-base --device y2slte 2>/dev/null || failed 'save-base accepted a changed image'

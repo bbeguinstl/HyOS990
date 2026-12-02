@@ -129,6 +129,14 @@ always points to the newest release.
 
 ## Publishing
 
+For z3s, `scripts/ota_payload.sh z3s` generates the Virtual A/B OTA ZIP from the
+device's images. Then use `scripts/ota_publish.sh prepare --device z3s` and
+`scripts/ota_publish.sh upload --device z3s`. The upload targets the `z3s` prerelease
+in `bbeguinstl/HyOS990`, backed by the `ota-z3s` branch. The versioned parts are uploaded
+before the manifest. Publish the first draft with `gh release edit z3s -R bbeguinstl/HyOS990
+--draft=false --prerelease --latest=false`. The updater on y2slte uses the existing latest
+release in `At30c/HyOS990-OTA`.
+
 ```bash
 # 1. Change VERSION in configs/version.conf, generate images and the recovery ZIP
 ./build.sh y2slte --from base --to package --format zip
@@ -279,17 +287,17 @@ the behaviour. `demoForceUpgrade` is the same for retail demo units. Other packa
 
 Built on the incremental payload prototype (`docs/virtual-ab.md`).
 
-- **Generation:** `bash scripts/ota_payload.sh y2slte --base out/ota/base/<version>` writes the full
+- **Generation:** `bash scripts/ota_payload.sh y2slte --base out/ota/base/y2slte/<version>` writes the full
   package as before plus `HyOS990_<device>_<version>_from_<base>_ota.zip` and
   `ota_info_from_<base>.txt` (with `base_version`/`base_timestamp`). The base directory holds the
-  base build's images, `base.txt` (`version=`, `timestamp=`) and `SHA256SUMS` (checked first).
+  base build's images, `base.txt` (`device=`, `version=`, `timestamp=`) and `SHA256SUMS` (checked first).
   `HYOS_OTA_DELTA_FULL` (default `system_dlkm`, ext4, modified by the device) lists the partitions
   sent full inside the incremental. `META-INF/com/android/metadata` gets `pre-build-incremental`.
 - **Manifest:** `ota_publish.sh prepare` adds every incremental found next to the full ZIP:
   `builds[0].incrementals = [{base_version, base_timestamp, filename, size, md5, parts, payload}]`,
   split like the full package (`HyOS990_<device>_<version>_from_<base>.zip.NNN`).
 - **Base store:** `ota_publish.sh upload` ends with `save-base` (also an action of its own): the
-  images listed in the OTA `origin.txt` are copied to `out/ota/base/<version>/` (hashes checked; a
+  images listed in the OTA `origin.txt` are copied to `out/ota/base/<device>/<version>/` (hashes checked; a
   rebuilt image is refused) with `base.txt`/`SHA256SUMS`, and the older bases are deleted (only the
   last release is kept, user decision). The 0.2.1 base was copied from the device instead
   (`base.txt` notes it).

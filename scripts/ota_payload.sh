@@ -18,27 +18,27 @@
 # libsnapshot ("Using legacy Virtual A/B (dm-snapshot)", "Cannot create update snapshots").
 #
 # Incremental (--base DIR, 29/11/2026): DIR holds the images of the published build the delta starts
-# from (out/ota/base/<version>/, saved by scripts/ota_publish.sh upload) and base.txt with its
-# version= and timestamp=. The delta covers the partitions whose base image exists, except
+# from (out/ota/base/<device>/<version>/, saved by scripts/ota_publish.sh upload) and base.txt with its
+# device=, version= and timestamp=. The delta covers the partitions whose base image exists, except
 # HYOS_OTA_DELTA_FULL (default system_dlkm: ext4, the device rewrites a few metadata bytes, so its
 # source hash never matches), which go full inside the same payload (payload_packer patch 0002).
 # Output next to the full package: HyOS990_<device>_<version>_from_<base>_ota.zip and
 # ota_info_from_<base>.txt.
 #
 # Usage: bash scripts/ota_payload.sh [DEVICE] [--images DIR] [--output DIR] [--no-vabc]
-#            [--method xz|zstd|bz2] [--base DIR]
+#            [--method xz|zstd|bz2] [--level N] [--base DIR]
 set -Eeuo pipefail
 root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
 source "$root/scripts/dependencies.sh"
 source "$root/scripts/device.sh"
-device=y2s images='' out_dir='' vabc=1 method=xz base_dir=''
+device=y2s images='' out_dir='' vabc=1 method=xz level='' base_dir=''
 while (( $# )); do
     case $1 in
         [a-z0-9]*) device=$1; shift ;;
-        --images|--output|--method|--base|--vendor-base)
+        --images|--output|--method|--level|--base|--vendor-base)
             (( $# >= 2 )) || { echo "Error: missing value for $1." >&2; exit 2; }
             case $1 in
-                --images) images=$2 ;; --output) out_dir=$2 ;; --method) method=$2 ;; --base) base_dir=$2 ;;
+                --images) images=$2 ;; --output) out_dir=$2 ;; --method) method=$2 ;; --level) level=$2 ;; --base) base_dir=$2 ;;
                 # Accepted for older command lines; lineage is the only vendor base since 29/11/2026.
                 --vendor-base) [[ $2 == lineage ]] || { echo 'Error: only --vendor-base lineage exists.' >&2; exit 2; } ;;
             esac
@@ -112,8 +112,11 @@ info_device=$(sed -n 's/^device=//p' "$info")
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $ts =~ ^[0-9]+$ && $info_device == "$device" ]] || \
     { echo "Error: unexpected $info for $device." >&2; exit 1; }
 # The images must be the ones of this port (same build stamp inside system.img).
-img_ts=$(dump.erofs --cat --path=/system/etc/hyos_build_info.txt "$images/system.img" 2>/dev/null | sed -n 's/^timestamp=//p')
-[[ -z $img_ts || $img_ts == "$ts" ]] || { echo "Error: $images/system.img ($img_ts) is not the build of $port_fs ($ts)." >&2; exit 1; }
+img_info=$(dump.erofs --cat --path=/system/etc/hyos_build_info.txt "$work/target/system.img" 2>/dev/null)
+img_ts=$(sed -n 's/^timestamp=//p' <<< "$img_info")
+img_device=$(sed -n 's/^device=//p' <<< "$img_info")
+[[ $img_ts == "$ts" && $img_device == "$device" ]] ||
+    { echo "Error: $images/system.img ($img_device/$img_ts) is not the build of $port_fs ($device/$ts)." >&2; exit 1; }
 
 if [[ -n $base_dir ]]; then
     base_dir=$(readlink -m -- "$base_dir")
@@ -121,6 +124,8 @@ if [[ -n $base_dir ]]; then
     base_version=$(sed -n 's/^version=//p' "$base_dir/base.txt"); base_ts=$(sed -n 's/^timestamp=//p' "$base_dir/base.txt")
     [[ $base_version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $base_ts =~ ^[0-9]+$ ]] || { echo "Error: invalid $base_dir/base.txt." >&2; exit 1; }
     (( base_ts < ts )) || { echo "Error: the base ($base_ts) is not older than this build ($ts)." >&2; exit 1; }
+    base_device=$(sed -n 's/^device=//p' "$base_dir/base.txt")
+    [[ $base_device == "$device" ]] || { echo "Error: the OTA base is for '$base_device', expected $device." >&2; exit 1; }
     [[ ! -f $base_dir/SHA256SUMS ]] || (cd -- "$base_dir" && sha256sum --quiet -c SHA256SUMS) || \
         { echo "Error: the base images in $base_dir do not match their SHA256SUMS." >&2; exit 1; }
     raw_images "$base_dir" "$work/source" "${delta_full[@]}" > /dev/null
@@ -144,6 +149,7 @@ make_payload() {
         --group-name "$GROUP" --group-size "$GROUP_SIZE" --signing-key "$key" --skip-properties
         --max-timestamp "$max_ts" --security-patch-level "$spl" --output "$dir/payload.bin" "$@")
     (( vabc )) || args+=(--no-vabc)
+    [[ -z $level ]] || args+=(--level "$level")
     args+=("${postinstall_args[@]}")
     # The generator keeps every compressed chunk in a temporary directory (several GB); /tmp is a
     # small tmpfs here, so the temporaries stay in the work directory under out/.
@@ -209,7 +215,7 @@ pack() {
 }
 
 # Old outputs of this device; the full package and its info keep their historical names.
-rm -f -- "$out_dir/payload.bin" "$out_dir"/HyOS990_*_ota.zip "$out_dir"/ota_info_from_*.txt
+rm -f -- "$out_dir/payload.bin" "$out_dir"/HyOS990_"${device}"_*_ota.zip "$out_dir"/ota_info_from_*.txt
 make_payload full
 pack full "HyOS990_${device}_${version}_ota.zip" ota_info.txt
 cp -- "$work/full/payload_properties.txt" "$out_dir/payload_properties.txt"

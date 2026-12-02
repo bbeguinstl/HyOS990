@@ -73,6 +73,10 @@ EXTRACT_PARTITION() {
     local fs_config="$CONFIG_DIR/fs_config-$partition" file_context="$CONFIG_DIR/file_context-$partition"
     local staging="$FS_DIR/$partition.tmp"
     LOG "- Unpacking $partition ($fs_type)..."
+    if [[ $fs_type == erofs && ${HYOS_EROFS_OFFLINE:-0} == 1 ]]; then
+        EXTRACT_EROFS "$image" "$partition" "$staging" "$fs_config" "$file_context"
+        return
+    fi
     TMP_DIR=$(mktemp -d)
     case $fs_type in
         # fakeroot: fuse2fs allows reading files restricted to root.
@@ -106,6 +110,31 @@ EXTRACT_PARTITION() {
     fusermount3 -u -- "$TMP_DIR"
     rmdir -- "$TMP_DIR"
     TMP_DIR=''
+    REMOVE_TREE "$FS_DIR/$partition"
+    mv -- "$staging" "$FS_DIR/$partition"
+}
+
+# Read owners, modes and security xattrs directly from the image when mounting is unavailable.
+EXTRACT_EROFS() {
+    local image=$1 partition=$2 staging=$3 fs_config=$4 file_context=$5
+    local metadata="$fs_config.metadata"
+    local fsck="${HYOS_TOOLS_DIR:-${HYOS_OUT_DIR:-$ROOT/out}/tools}/erofs-utils/bin/fsck.erofs"
+    [[ -x $fsck ]] || fail 'Build the project erofs-utils for offline extraction.'
+    REMOVE_TREE "$staging"
+    mkdir -p -- "$CONFIG_DIR"
+    HYOS_EROFS_METADATA=1 "$fsck" -d0 --extract="$staging" --preserve-perms --no-preserve-owner "$image" > "$metadata"
+    grep -Fq $'I\t' "$metadata" || fail 'The project fsck.erofs did not export inode metadata.'
+    grep -Fq $'S\t' "$metadata" || fail "No SELinux contexts found for $partition."
+    : > "$fs_config.raw"
+    : > "$fs_config.caps"
+    : > "$file_context.raw"
+    awk -F '\t' -v fc="$fs_config.raw" -v caps="$fs_config.caps" -v ctx="$file_context.raw" '
+        $1 == "I" { print $2, $3, $4, $5 > fc }
+        $1 == "S" { print "# file: " $2 "\nsecurity.selinux=" $3 > ctx }
+        $1 == "C" { print "# file: " $2 "\nsecurity.capability=0x" $3 > caps }
+    ' "$metadata"
+    TMP_DIR=$staging WRITE_CONFIGS "$partition" "$fs_config" "$file_context" "$staging"
+    rm -f -- "$metadata" "$fs_config.raw" "$fs_config.caps" "$file_context.raw"
     REMOVE_TREE "$FS_DIR/$partition"
     mv -- "$staging" "$FS_DIR/$partition"
 }
@@ -176,6 +205,15 @@ while IFS=$'\t' read -r file type _; do
         continue
     fi
     EXTRACT_PARTITION "$PARTITIONS_DIR/$file" "$partition" "$fs_type"
+    if [[ ${HYOS_PRUNE_PARTITION_IMAGES:-0} == 1 ]]; then
+        image="$PARTITIONS_DIR/$file"
+        if [[ $(tail -c 64 -- "$image" | head -c 4 | tr -d '\0') == AVBf ]]; then
+            mkdir -p -- "$CONFIG_DIR/avb"
+            avbroot avb unpack -q -i "$image" --output-info "$CONFIG_DIR/avb/${file%.img}.toml" \
+                --no-output-raw --log-level warn || fail "Unreadable AVB metadata in $file."
+        fi
+    fi
     : > "$stamp"
+    [[ ${HYOS_PRUNE_PARTITION_IMAGES:-0} != 1 ]] || rm -f -- "$PARTITIONS_DIR/$file"
 done < "$PARTITIONS_DIR/filesystems.txt"
 LOG "Partition contents in $FS_DIR; fs_config and file_context in $CONFIG_DIR"

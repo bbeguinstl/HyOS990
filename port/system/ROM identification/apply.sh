@@ -13,11 +13,8 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 prop="$HYOS_PARTITION_DIR/system/build.prop"
 ctx="$HYOS_PARTITION_DIR/system/etc/selinux/plat_property_contexts"
 [[ -f $prop && -f $ctx ]] || fail 'system build.prop or plat_property_contexts missing.'
-case $HYOS_DEVICE in
-    y2s) model=SM-G986B ;;
-    y2slte) model=SM-G985F ;;
-    *) fail "unknown device: $HYOS_DEVICE" ;;
-esac
+[[ ${HYOS_DEV_MODEL:-} =~ ^[A-Z0-9]+$ ]] || fail "invalid model for $HYOS_DEVICE"
+model="SM-$HYOS_DEV_MODEL"
 grep -q '^ro\.hyos\.' "$prop" && fail 'build.prop already has ro.hyos.* props (applied twice?)'
 grep -q '^ro\.hyos\.' "$ctx" && fail 'plat_property_contexts already declares ro.hyos.*'
 {
