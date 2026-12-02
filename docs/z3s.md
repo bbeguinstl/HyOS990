@@ -1,6 +1,6 @@
-# Galaxy S20 Ultra Exynos
+# Unofficial HyOS990 port for the Galaxy S20 Ultra Exynos
 
-The `z3s` target is for the SM-G988B. The build uses the HyperOS China Fastboot donor
+bbeguinstl maintains this port for the SM-G988B (`z3s`). The build uses the HyperOS China Fastboot donor
 `OS4.0.5.0.XPACNXM` from the Xiaomi 17 Ultra and the pinned LineageOS 24.0 package for z3s.
 Check the model in Download Mode before testing. Use the ROM ZIP in OrangeFox and the
 OrangeFox TAR in Odin's AP slot. The first installation needs Format Data.

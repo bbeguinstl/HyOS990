@@ -1,7 +1,5 @@
 # HyOS990 — builder
 
-**HyOS990 is an unofficial, community-maintained port of Xiaomi HyperOS for Samsung Galaxy devices.**
-
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,
 is the entry point and runs the stages one at a time. The stages live in `scripts/`:
 dependencies, download, extraction, kernel, port assembly/adaptation, module builds, images
@@ -10,8 +8,8 @@ and packaging. How the port works on the device is still being validated.
 **Installing on a phone:** see [docs/install.md](docs/install.md) (tester guide: bootloader unlock,
 OrangeFox, installation, updates, bug reports and the way back to the Samsung firmware).
 
-**Galaxy S20 Ultra Exynos:** see the [SM-G988B port guide](docs/z3s.md) for the z3s build,
-OrangeFox package and OTA channel.
+See [bbeguinstl's unofficial HyOS990 port for the Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)](docs/z3s.md)
+for the ROM build, OrangeFox package and OTA channel.
 
 **Beta status:** [docs/beta-status.md](docs/beta-status.md) (what works and what does not). Bug reports:
 [Issues](https://github.com/At30c/HyOS990/issues).

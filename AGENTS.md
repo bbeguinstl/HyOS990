@@ -1,6 +1,7 @@
 # HyOS990 project guidelines and record
 
-- 02/12/2026 — The README identifies HyOS990 as an unofficial, community-maintained HyperOS port.
+- 02/12/2026 — The unofficial label in the README and port guide applies to bbeguinstl's
+  Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) port.
 
 - 02/12/2026 — Galaxy S20 Ultra Exynos port for SM-G988B (`z3s`).
   - Added the device configuration, seven DTBO entries, panel density and fingerprint position.
