@@ -1,6 +1,7 @@
 # Rules and record — OrangeFox_y2s
 
-- 02/12/2026 — The README identifies the HyOS990 OrangeFox build as unofficial.
+- 02/12/2026 — The Galaxy S20 Ultra Exynos section links to bbeguinstl's unofficial
+  HyOS990 port for the SM-G988B (`z3s`).
 
 - 02/12/2026 — Galaxy S20 Ultra Exynos (SM-G988B). `prepare_z3s.sh` builds the staged
   device tree from the shared configuration, the HyOS990 z3s kernel and the pinned z3s vendor.

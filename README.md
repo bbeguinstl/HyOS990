@@ -1,7 +1,5 @@
 # OrangeFox for the Galaxy S20+ (y2s / y2slte) — HyOS990
 
-**This is an unofficial community build of OrangeFox Recovery for HyOS990.**
-
 OrangeFox Recovery (`fox_12.1`) for the Samsung Galaxy S20+ 5G (SM-G986B, `y2s`) and LTE
 (SM-G985F, `y2slte`), made for the [HyOS990](https://github.com/At30c) HyperOS port. It replaces
 the 2022 TWRP (`twrp_y2s-eng 11`), which formats `/data` without the F2FS project quota that
@@ -25,6 +23,8 @@ Android 17 needs and has an unreliable MTP.
 ## Building
 
 ### Galaxy S20 Ultra Exynos
+
+The SM-G988B (`z3s`) recovery here is for [bbeguinstl's unofficial HyOS990 port](https://github.com/bbeguinstl/HyOS990/tree/port-z3s).
 
 Build the HyOS990 z3s kernel and extract its pinned LineageOS vendor first. The staging script
 uses the same Exynos 990 recovery configuration and substitutes the Ultra's device trees,
