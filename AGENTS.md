@@ -1,6 +1,7 @@
 # HyOS990 project guidelines and record
 
-- 02/12/2026 — The README identifies HyOS990 as an unofficial, community-maintained HyperOS port.
+- 02/12/2026 — The README identifies this branch as the OTA channel for bbeguinstl's
+  unofficial Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) port.
 
 - 29/11/2026 — Build 0.2.0 for the beta (user: "faça logo isso para agilizamos o beta").
   - `system/Temporary debugging` disabled (`ro.adb.secure=0` no longer shipped; ADB asks for

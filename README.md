@@ -1,6 +1,6 @@
 # HyOS990 — builder
 
-**HyOS990 is an unofficial, community-maintained port of Xiaomi HyperOS for Samsung Galaxy devices.**
+This branch tracks OTA metadata for [bbeguinstl's unofficial HyOS990 port for the Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)](https://github.com/bbeguinstl/HyOS990/tree/port-z3s).
 
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,
 is the entry point and runs the stages one at a time. The stages live in `scripts/`:
