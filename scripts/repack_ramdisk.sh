@@ -14,24 +14,31 @@
 # redone by avbroot with the HyOS990 AVB key (scripts/avb.sh: the private release key when present,
 # otherwise the AOSP testkey_rsa4096 the CI build uses).
 #
-# Usage: scripts/repack_ramdisk.sh y2s|y2slte [--base IMAGE] [--output IMAGE] [--compress keep|xz|gzip|lz4]
+# Usage: scripts/repack_ramdisk.sh y2s|y2slte|z3s [--base IMAGE] [--output IMAGE] [--compress keep|xz|gzip|lz4]
+#        z3s needs --device-tree DIR (prepare_z3s.sh) and --header-base LINEAGE_RECOVERY.
 #        HYOS990_DIR (default ../HyOS990) supplies bootimg.sh, avbroot and the key.
 set -Eeuo pipefail
 root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-variant='' base='' output='' compress=keep
+variant='' base='' output='' compress=keep header_base='' dev=''
 while (( $# )); do
     case $1 in
-        y2s|y2slte) variant=$1; shift ;;
-        --base|--output|--compress)
+        y2s|y2slte|z3s) variant=$1; shift ;;
+        --base|--output|--compress|--device-tree|--header-base)
             (( $# >= 2 )) || fail "missing value for $1"
-            case $1 in --base) base=$2 ;; --output) output=$2 ;; --compress) compress=$2 ;; esac
+            case $1 in
+                --base) base=$2 ;;
+                --output) output=$2 ;;
+                --compress) compress=$2 ;;
+                --device-tree) dev=$2 ;;
+                --header-base) header_base=$2 ;;
+            esac
             shift 2 ;;
         -h|--help) sed -n '16,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) fail "unknown option: $1" ;;
     esac
 done
-[[ -n $variant ]] || fail 'give the variant: y2s or y2slte'
+[[ -n $variant ]] || fail 'give the variant: y2s, y2slte or z3s'
 hyos=$(cd -- "${HYOS990_DIR:-$root/../HyOS990}" && pwd)
 bootimg="$hyos/scripts/bootimg.sh"
 avbroot="$hyos/out/tools/avb/bin/avbroot"
@@ -49,12 +56,29 @@ if [[ -z $base ]]; then
     [[ -n $base ]] || fail "no CI recovery image for $variant under $root/out/run-*/; pass --base"
 fi
 [[ -f $base ]] || fail "base image missing: $base"
+kernel_args=()
+if [[ $variant == z3s ]]; then
+    [[ -n $dev && -f $header_base ]] || fail 'z3s needs a prepared device tree and a LineageOS recovery header.'
+    hash=$(source "$hyos/scripts/dependencies.sh"; printf '%s' "$HYOS_LINEAGE_Z3S_RECOVERY_SHA256")
+    sha256sum --check --status <<< "$hash  $header_base" ||
+        fail 'Header base differs from the pinned z3s LineageOS recovery.'
+    cmp -s <(od -An -tu4 -j44 -N4 -- "$base") <(od -An -tu4 -j44 -N4 -- "$header_base") ||
+        fail 'CI ramdisk and z3s reference use different Android versions or patch levels.'
+    kernel="$dev/prebuilt/z3s"
+    grep -qx 'device=z3s' "$kernel/origin.txt" || fail 'the kernel is not for z3s.'
+    (cd "$kernel" && sha256sum -c --quiet SHA256SUMS)
+    kernel_args=(--kernel "$kernel/Image" --dtb "$kernel/dtb.img" --recovery-dtbo "$kernel/dtbo.img")
+else
+    [[ -z $dev && -z $header_base ]] || fail 'device tree and header overrides are only used for z3s.'
+    dev="$root/device/samsung/y2s"
+    header_base=$base
+fi
 # The header is kept from the base, so it must already carry the os_version and patch level of
 # BoardConfig.mk: the TEEGRIS keymaster binds the vold keys to them (see BoardConfig.mk).
-board="$root/device/samsung/y2s/BoardConfig.mk"
+board="$dev/BoardConfig.mk"
 want_os=$(sed -n 's/.*--os_version \([0-9.]*\).*/\1/p' "$board")
 want_patch=$(sed -n 's/^PLATFORM_SECURITY_PATCH := \([0-9]*-[0-9]*\)-.*/\1/p' "$board")
-v=$(od -An -tu4 -j 44 -N 4 -- "$base" | tr -d ' ')
+v=$(od -An -tu4 -j 44 -N 4 -- "$header_base" | tr -d ' ')
 osv=$(( v >> 11 )) pl=$(( v & 2047 ))
 have_os=$(( osv >> 14 )).$(( (osv >> 7) & 127 )).$(( osv & 127 ))
 have_patch=$(printf '%04d-%02d' $(( 2000 + (pl >> 4) )) $(( pl & 15 )))
@@ -63,7 +87,8 @@ have_patch=$(printf '%04d-%02d' $(( 2000 + (pl >> 4) )) $(( pl & 15 )))
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 work="$root/out/repack/$variant-$stamp"
 output=${output:-$work/OrangeFox_${variant}_recovery.img}
-mkdir -p -- "$work"
+output=$(readlink -m -- "$output")
+mkdir -p -- "$work" "${output%/*}"
 printf 'Base: %s\n' "$base"
 
 # 1. Unpack the boot image and the ramdisk.
@@ -76,10 +101,13 @@ case $(od -An -tx1 -N6 -- "$rd" | tr -d ' ') in
     *) fail 'unknown ramdisk compression' ;;
 esac
 cpio -it --quiet < "$work/ramdisk.cpio" | LC_ALL=C sort > "$work/base.list"
+if [[ $variant == z3s ]]; then
+    grep -Fxq system/bin/resetprop "$work/base.list" ||
+        fail 'The OrangeFox CI ramdisk lacks resetprop for the A/B slot cleanup.'
+fi
 
 # 2. Stage the files as the build places them: recovery/root at the ramdisk root,
 #    recovery.fstab at system/etc, vendor.prop values merged into prop.default.
-dev="$root/device/samsung/y2s"
 st="$work/stage"
 mkdir -p -- "$st/system/etc"
 cp -a -- "$dev/recovery/root/." "$st/"
@@ -103,6 +131,9 @@ props=$(cp -- "$work/prop.default" "$st/prop.default"
         fi
     done < "$dev/vendor.prop"; echo ok)
 [[ $props == ok ]] || fail 'could not merge vendor.prop'
+if [[ $variant == z3s ]]; then
+    sed -i '/^[^#]/ { s/SAMSUNG_y2s/SM-G988B/g; s/fox_y2s/fox_z3s/g; s|/y2s:|/z3s:|g; s/=y2s$/=z3s/; }' "$st/prop.default"
+fi
 
 # 3. Keep only what differs from the base, plus the directories it lacks.
 : > "$work/append.list"
@@ -129,8 +160,8 @@ case $format in
     gzip) gzip -9 -n -c < "$work/ramdisk.cpio" > "$work/ramdisk.new" ;;
     lz4)  lz4 -l -12 --favor-decSpeed -c < "$work/ramdisk.cpio" > "$work/ramdisk.new" ;;
 esac
-bash "$bootimg" boot-repack "$base" "$work/raw.img" --ramdisk "$work/ramdisk.new" >/dev/null
-"$avbroot" avb unpack -q -i "$base" --output-info "$work/avb.toml" --no-output-raw
+bash "$bootimg" boot-repack "$header_base" "$work/raw.img" --ramdisk "$work/ramdisk.new" "${kernel_args[@]}" >/dev/null
+"$avbroot" avb unpack -q -i "$header_base" --output-info "$work/avb.toml" --no-output-raw
 "$avbroot" avb pack -q -o "$output" --input-info "$work/avb.toml" --input-raw "$work/raw.img" -k "$key"
 "$avbroot" avb verify -i "$output" -p "$pubkey" >/dev/null
 printf 'Ramdisk %s: %s -> %s bytes.\n' "$format" "$(stat -c %s -- "$rd")" "$(stat -c %s -- "$work/ramdisk.new")"

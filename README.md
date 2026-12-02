@@ -22,6 +22,31 @@ Android 17 needs and has an unreliable MTP.
 
 ## Building
 
+### Galaxy S20 Ultra Exynos
+
+Build the HyOS990 z3s kernel and extract its pinned LineageOS vendor first. The staging script
+uses the same Exynos 990 recovery configuration and substitutes the Ultra's device trees,
+firmware and TEE components.
+
+```sh
+export HYOS990_DIR=/path/to/HyOS990
+bash scripts/prepare_z3s.sh /path/to/fox_12.1/device/samsung/z3s
+```
+
+Apply the two HyOS990 recovery patches to the fox_12.1 source as in the workflow, then build
+`adbd recoveryimage` after `lunch twrp_z3s-eng`. A compatible CI ramdisk can also be repacked with
+the pinned z3s LineageOS recovery header.
+
+```sh
+bash scripts/repack_ramdisk.sh z3s --base ORANGEFOX_CI.img --device-tree PREPARED_Z3S_TREE \
+    --header-base LINEAGE_Z3S_RECOVERY.img --output OrangeFox_z3s_recovery.img
+```
+
+Use HyOS990's `scripts/package_orangefox.sh` to create the Odin TAR. Test boot, touch,
+ADB and encrypted storage on the SM-G988B.
+
+### Galaxy S20+
+
 The build runs on GitHub Actions (`.github/workflows/build.yml`, manual run or a `v*` tag): it syncs
 OrangeFox with the official sync script (`./orangefox_sync.sh --branch 12.1`), copies the device tree
 and builds `recoveryimage` for the `variant` input of the manual run (`y2slte` by default, `y2s`

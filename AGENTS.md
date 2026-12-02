@@ -1,5 +1,16 @@
 # Rules and record — OrangeFox_y2s
 
+- 02/12/2026 — Galaxy S20 Ultra Exynos (SM-G988B). `prepare_z3s.sh` builds the staged
+  device tree from the shared configuration, the HyOS990 z3s kernel and the pinned z3s vendor.
+  It checks the seven vendor link inputs of the bundled HIDL gatekeeper and imports the
+  z3s TEE applications and firmware. `repack_ramdisk.sh z3s` uses the pinned LineageOS
+  recovery header and the z3s kernel, DTB and recovery DTBO with the compatible HyOS990 CI
+  ramdisk. The recovery header and ROM boot image match at Android 17 and the November patch
+  level. Boot, touch, ADB and encrypted storage require testing on the device.
+  The repacked image is 69,009,408 bytes and passed AVB verification. The Odin TAR contains
+  that image, the z3s vbmeta and the recovery command on CACHE. The TAR passed SHA-256
+  verification and its recovery member matched the original image byte for byte.
+
 ## Rules
 
 1. Language: Brazilian Portuguese (pt-BR) is used **only** in the chat with the user. Code,
