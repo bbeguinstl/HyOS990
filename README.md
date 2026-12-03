@@ -1,18 +1,19 @@
-# OrangeFox for the Galaxy S20+ (y2s / y2slte) — HyOS990
+# OrangeFox Recovery for HyOS990
 
 This branch contains OrangeFox Recovery for the x1slte (Galaxy S20 LTE Exynos, SM-G980F).
 
-OrangeFox Recovery (`fox_12.1`) for the Samsung Galaxy S20+ 5G (SM-G986B, `y2s`) and LTE
-(SM-G985F, `y2slte`), made for the [HyOS990](https://github.com/At30c) HyperOS port. It replaces
-the 2022 TWRP (`twrp_y2s-eng 11`), which formats `/data` without the F2FS project quota that
-Android 17 needs and has an unreliable MTP.
+HyOS990 uses OrangeFox Recovery (`fox_12.1`) for the Galaxy S20+ (`y2s` and `y2slte`),
+[Galaxy S20 Ultra Exynos (`z3s`)](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-z3s)
+and [Galaxy S20 LTE Exynos (`x1slte`)](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-x1slte).
+The new targets build on the Galaxy S20+ recovery from the original [HyOS990](https://github.com/At30c/OrangeFox_y2s).
+OrangeFox provides the F2FS project quota Android 17 needs on `/data`.
 
 ## What is different from a stock S20 recovery
 
 - **Kernel:** the LineageOS 24.0 kernel (`android_kernel_samsung_universal9830`) built by HyOS990
   (`scripts/lineage_kernel.sh`), with quota, casefold (`CONFIG_UNICODE`), F2FS compression, EROFS,
-  FunctionFS (adb/MTP) and the HyOS990 series. One prebuilt set per model in
-  `device/samsung/y2s/prebuilt/<variant>/` (`Image`, `dtb.img`, `dtbo.img`, `origin.txt`).
+  FunctionFS (adb/MTP) and the HyOS990 series. Each device tree uses its matching prebuilt set
+  (`Image`, `dtb.img`, `dtbo.img`, `origin.txt`).
 - **Format Data:** `emulated_storage.mk` sets `external_storage.projid.enabled` and
   `external_storage.casefold.enabled`, so `/data` is formatted with `project_quota,extra_attr`
   and casefold. Without the project quota, vold cannot set the project id of the app-specific
