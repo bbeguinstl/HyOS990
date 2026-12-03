@@ -1,9 +1,10 @@
 # HyOS990 — builder
 
-The [OTA channel for the Galaxy S20 LTE Exynos (SM-G980F, `x1slte`)](ota/README.md)
-is for bbeguinstl's HyOS990 port.
+This branch is for sending OTA updates for the x1slte (Galaxy S20 LTE Exynos, SM-G980F).
 
-The [Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build](https://github.com/bbeguinstl/HyOS990/tree/port-z3s)
+See the [OTA channel guide](ota/README.md) and [bbeguinstl's x1slte port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-x1slte).
+
+The [Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s)
 is bbeguinstl's unofficial HyOS990 port.
 
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,

@@ -1,5 +1,7 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — The README identifies the x1slte OTA channel at the top.
+
 - 03/12/2026 — Documented the x1slte OTA channel, its dedicated manifest and the original
   release signing keys required to update the SM-G980F. The device's first boot and OTA
   validation are pending.
