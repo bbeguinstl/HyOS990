@@ -132,8 +132,8 @@ always points to the newest release.
 For z3s, `scripts/ota_payload.sh z3s` generates the Virtual A/B OTA ZIP from the
 device's images. Then use `scripts/ota_publish.sh prepare --device z3s` and
 `scripts/ota_publish.sh upload --device z3s`. The upload targets the `z3s` prerelease
-in `bbeguinstl/HyOS990`, backed by the `ota-z3s` branch. The versioned parts are uploaded
-before the manifest. Publish the first draft with `gh release edit z3s -R bbeguinstl/HyOS990
+in `bbeguinstl/HyOS990-Unofficial`, backed by the `ota-z3s` branch. The versioned parts are uploaded
+before the manifest. Publish the first draft with `gh release edit z3s -R bbeguinstl/HyOS990-Unofficial
 --draft=false --prerelease --latest=false`. The updater on y2slte uses the existing latest
 release in `At30c/HyOS990-OTA`.
 

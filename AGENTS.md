@@ -1,5 +1,8 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Updated the z3s OTA URL for future builds after the repository rename to
+  `bbeguinstl/HyOS990-Unofficial`. The previous releases page redirects to the new repository.
+
 - 02/12/2026 — The unofficial label in the README and port guide applies to bbeguinstl's
   Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) port.
 
