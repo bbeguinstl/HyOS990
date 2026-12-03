@@ -1,6 +1,8 @@
 # HyOS990 — builder
 
-This branch tracks OTA metadata for [bbeguinstl's unofficial HyOS990 port for the Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s).
+This branch is for sending OTA updates for the z3s (Galaxy S20 Ultra).
+
+See the [OTA channel guide](ota/README.md) and [bbeguinstl's unofficial z3s port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s).
 
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,
 is the entry point and runs the stages one at a time. The stages live in `scripts/`:
