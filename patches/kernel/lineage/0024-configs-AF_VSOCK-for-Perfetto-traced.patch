@@ -1,0 +1,25 @@
+From 41f7e903892951e376252ec7d61f5d79e5bf8622 Mon Sep 17 00:00:00 2001
+From: At30c <At30c@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 06:47:34 -0300
+Subject: [PATCH] configs: AF_VSOCK for the Android 17 Perfetto traced
+
+Patch 0024-configs-AF_VSOCK-for-Perfetto-traced.patch of the HyOS990 series (patches/kernel/lineage).
+---
+ arch/arm64/configs/hyos990.config | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/arch/arm64/configs/hyos990.config b/arch/arm64/configs/hyos990.config
+index 9c1806a16..497eac048 100644
+--- a/arch/arm64/configs/hyos990.config
++++ b/arch/arm64/configs/hyos990.config
+@@ -7,3 +7,10 @@ CONFIG_MI_HYPSYS_NETLINK=y
+ CONFIG_HYOS_PERF=y
+ CONFIG_MILLET=y
+ CONFIG_MILLET_NETLINK=29
++# AF_VSOCK for the Android 17 Perfetto traced, which always opens a vsock producer endpoint
++# (vsock://-1:2010) and exits without the address family (restarted every ~5 s otherwise). The
++# virtio transport registers the family even without a virtio device (local CID VMADDR_CID_ANY);
++# VIRTIO_MMIO only selects the virtio core and probes nothing on this device tree.
++CONFIG_VSOCKETS=y
++CONFIG_VIRTIO_MMIO=y
++CONFIG_VIRTIO_VSOCKETS=y
