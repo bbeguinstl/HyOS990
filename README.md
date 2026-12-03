@@ -1,6 +1,8 @@
 # HyOS990 — builder
 
-The [Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build](https://github.com/bbeguinstl/HyOS990/tree/port-z3s)
+This is an Unofficial fork of the HyOS 990 Port but with more targets supported: x1slte, z3s and later x1sxxx and y2sxxx.
+
+The [Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s)
 is bbeguinstl's unofficial HyOS990 port.
 
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,

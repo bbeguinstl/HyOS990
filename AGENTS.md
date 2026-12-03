@@ -1,5 +1,7 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — The README now states the fork's target scope and lists the planned variants.
+
 - 02/12/2026 — The README labels bbeguinstl's Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)
   port as unofficial and links to its branch.
 
