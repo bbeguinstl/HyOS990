@@ -1,5 +1,9 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — The README identifies the SM-G988B (`z3s`) port. The tester reported that
+  OrangeFox and HyperOS booted and that Wi-Fi connects to open networks but fails with a
+  correct password on protected networks. Authentication logs are pending.
+
 - 03/12/2026 — Updated the z3s OTA URL for future builds after the repository rename to
   `bbeguinstl/HyOS990-Unofficial`. The previous releases page redirects to the new repository.
 
