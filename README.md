@@ -4,11 +4,9 @@ This branch is for sending OTA updates for the x1slte (Galaxy S20 LTE Exynos, SM
 
 See the [OTA channel guide](ota/README.md) and [bbeguinstl's x1slte port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-x1slte).
 
-The [Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s)
-is bbeguinstl's unofficial HyOS990 port.
-
-Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,
-is the entry point and runs the stages one at a time. The stages live in `scripts/`:
+Stage-based HyperOS port builder for the Galaxy S20+ (`y2s` and `y2slte`), Galaxy S20 Ultra
+Exynos (`z3s`), and Galaxy S20 LTE Exynos (`x1slte`). Run `build.sh` from the repository root.
+It runs the stages in `scripts/` one at a time:
 dependencies, download, extraction, kernel, port assembly/adaptation, module builds, images
 and packaging. How the port works on the device is still being validated.
 
@@ -332,10 +330,13 @@ only shows the download commands.
 |---|---|---|
 | `y2s` | Galaxy S20+ 5G (default) | `SM-G986B` |
 | `y2slte` | Galaxy S20+ LTE | `SM-G985F` |
+| [`z3s`](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s) | Galaxy S20 Ultra Exynos | `SM-G988B` |
+| [`x1slte`](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-x1slte) | Galaxy S20 LTE Exynos | `SM-G980F` |
 
 The devices are data, not code (01/12/2026): `devices/<device>/device.conf` (model, platform, LineageOS
 vendor, kernel fragment, DTBO table) and `platforms/<platform>/platform.conf` (kernel source and series,
-DTB table, super layout, AVB inputs), read by `scripts/device.sh`. `./build.sh --list-devices` lists them.
+DTB table, super layout, AVB inputs), read by `scripts/device.sh`.
+`./build.sh --list-devices` lists the targets available in the checked-out branch.
 Port modules come in three layers, base (`port/`), platform and device, applied together by priority;
 a later layer replaces a module with the same name. Porting guide, with the preference for LineageOS
 kernels and vendors: [docs/porting.md](docs/porting.md).
@@ -344,7 +345,7 @@ Recovery and updates: [docs/orangefox.md](docs/orangefox.md) (why our OrangeFox)
 
 ### LineageOS 24.0 vendor base (the only one since 29/11/2026)
 
-The build uses the official LineageOS 24.0 y2s vendor and the LineageOS kernel
+The build uses the pinned LineageOS 24.0 vendor for the selected target and the LineageOS kernel
 (`docs/lineage-base.md`); the Samsung vendor base, the ExtremeKRNL kernel and the Samsung firmware
 were removed on 29/11/2026. The kernel tree with the HyOS990 series is also the `lineage` branch
 (default branch) of `At30c/HyOS990-kernel`: the LineageOS tree at `97369af7bbd6` as one base
@@ -583,8 +584,8 @@ scripts/downloader.sh hyperos list --device nezha --region CNXM --method Fastboo
 
 `--device` accepts the base codename or the exact regional codename. `--region` filters the
 version suffix, such as CNXM. You can filter by `--android N` and `--branch 'Stable Beta'`; the
-default channel is `Stable`. Downloads refuse ambiguous selections. Choosing the donor does not
-prove the port's compatibility with the S20+.
+default channel is `Stable`. Downloads refuse ambiguous selections. Compatibility with the
+chosen donor is verified per device.
 
 The data comes from the [MIUI Updates Tracker, by XiaomiFirmwareUpdater](https://github.com/XiaomiFirmwareUpdater/miui-updates-tracker),
 which also tracks HyperOS. We use the public YAML `data/latest.yml`, without copying the project's
