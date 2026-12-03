@@ -1,5 +1,7 @@
 # OrangeFox for the Galaxy S20+ (y2s / y2slte) — HyOS990
 
+This branch contains OrangeFox Recovery for the x1slte (Galaxy S20 LTE Exynos, SM-G980F).
+
 OrangeFox Recovery (`fox_12.1`) for the Samsung Galaxy S20+ 5G (SM-G986B, `y2s`) and LTE
 (SM-G985F, `y2slte`), made for the [HyOS990](https://github.com/At30c) HyperOS port. It replaces
 the 2022 TWRP (`twrp_y2s-eng 11`), which formats `/data` without the F2FS project quota that

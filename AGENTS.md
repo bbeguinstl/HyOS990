@@ -1,5 +1,7 @@
 # Rules and record — OrangeFox_y2s
 
+- 03/12/2026 — The README identifies this branch as the SM-G980F (`x1slte`) OrangeFox port.
+
 - 02/12/2026 — `prepare_device.sh` stages the Galaxy S20 LTE Exynos (SM-G980F, `x1slte`)
   device tree using the LTE kernel and the unified `x1s` vendor. `repack_ramdisk.sh x1slte`
   checks the pinned LineageOS recovery and kernel checksums. The seven bundled gatekeeper
