@@ -70,10 +70,16 @@ expect_fail env TEST_FAIL_ON='deps check-build' "$BUILD" kernel
 echo 'OK: a preflight failure stops before building'
 
 reset
-expect_fail "$BUILD"
+expect_fail "$BUILD" --device y2slte
 grep -q 'HyperOS version not selected' "$work/failure.log"
 [[ ! -s $TEST_BUILD_LOG ]]
 echo 'OK: requires the HyperOS version before any call'
+
+reset
+"$BUILD" y2s download
+diff <(cat "$TEST_BUILD_LOG") <(printf '%s\n' "hyperos check-deps $H" \
+    "hyperos download $H --version OS4.0.5.0.XPACNXM")
+echo 'OK: y2s uses its pinned donor by default'
 
 reset
 "$BUILD" --hyperos-latest --output "$work/out"
@@ -127,7 +133,7 @@ echo 'OK: dry run validates without downloading'
 
 reset
 printf 'VERSION=latest\n' >> "$work/configs/hyperos.conf"
-"$BUILD" download
+"$BUILD" --device y2slte download
 diff <(cat "$TEST_BUILD_LOG") <(printf '%s\n' "hyperos check-deps $H" "hyperos download $H")
 echo 'OK: VERSION in the configuration'
 

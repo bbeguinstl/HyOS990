@@ -207,6 +207,8 @@ declare -A HYOS_SOURCE=([lpunpack]=android-tools [lpmake]=android-tools [mkfs.er
 HYOS_LINEAGE_VENDOR_VERSION=lineage-24.0-20261121-nightly-y2s-signed
 HYOS_LINEAGE_VENDOR_URL=https://mirrorbits.lineageos.org/full/y2s/20261121/lineage-24.0-20261121-nightly-y2s-signed.zip
 HYOS_LINEAGE_VENDOR_SHA256=78ec9eb7066612d0933ab8fa9d2cb5524b7214e5921c25203588c64db22365d8
+HYOS_LINEAGE_VENDOR_RECOVERY_URL=https://mirrorbits.lineageos.org/full/y2s/20261121/recovery.img
+HYOS_LINEAGE_VENDOR_RECOVERY_SHA256=aab3cc21bdaff49c51a4ce004ad573a6a59c6ddd7a3b6d3faececa20eb482c2b
 # 22 November uses the same kernel revision and gralloc1 interface as the y2s port.
 HYOS_LINEAGE_Z3S_VERSION=lineage-24.0-20261122-nightly-z3s-signed
 HYOS_LINEAGE_Z3S_URL=https://mirrorbits.lineageos.org/full/z3s/20261122/lineage-24.0-20261122-nightly-z3s-signed.zip

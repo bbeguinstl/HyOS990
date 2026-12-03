@@ -51,6 +51,9 @@ printf 'VERSION=1.2\n' > "$conf"
 if HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$port" --device y2slte --timestamp 3000 2>/dev/null; then failed 'invalid version accepted'; fi
 grep -qx 'ro.hyos.timestamp=2000' "$prop" || failed 'refusal changed build.prop'
 printf 'VERSION=1.2.4\nOTA_MANIFEST=https://github.com/At30c/HyOS990-OTA/releases/latest/download/ota-{device}.json\n' > "$conf"
+HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$work/y2s" --device y2s --timestamp 3000
+grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990-Unofficial/releases/download/y2s/ota-y2s.json' \
+    "$work/y2s/fs/system/system/build.prop" || failed 'y2s release channel'
 HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$work/z3s" --device z3s --timestamp 3000
 grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990-Unofficial/releases/download/z3s/ota-z3s.json' \
     "$work/z3s/fs/system/system/build.prop" || failed 'z3s release channel'

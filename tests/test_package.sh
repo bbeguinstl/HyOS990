@@ -12,6 +12,7 @@ cp -r -- "$ROOT/devices" "$ROOT/platforms" "$work/"
 export HYOS_OUT_DIR="$work/out" HYOS_PROGRESS=0
 cat > "$work/scripts/dependencies.sh" <<'MOCK'
 export PATH="$ROOT/bin:$PATH"
+HYOS_LINEAGE_VENDOR_VERSION=test-y2s-vendor
 hyos_check_dependencies() { :; }
 MOCK
 cat > "$work/scripts/bootimg.sh" <<'MOCK'
@@ -65,6 +66,9 @@ mkdir -p "$stock"
 printf 'image_size = 1\n' > "$stock/boot.toml"
 printf 'image_size = 1\n' > "$stock/dtbo.toml"
 { printf AVB0; head -c 252 /dev/zero; printf samsung-signature; } > "$stock/vbmeta-SM-G986B.img"
+lineage_stock="$HYOS_OUT_DIR/extract/lineage/y2s/test-y2s-vendor/stock"
+mkdir -p "$lineage_stock"
+{ printf AVB0; head -c 252 /dev/zero; printf lineage-signature; } > "$lineage_stock/vbmeta.img"
 for target in y2s y2slte; do
     images="$HYOS_OUT_DIR/images/$target"
     kernel="$HYOS_OUT_DIR/kernel/out/$target"
@@ -82,19 +86,26 @@ for target in y2s y2slte; do
     printf boot-extremekrnl > "$kernel/boot.img"
     printf common-dtb > "$kernel/dtb.img"
     printf 'overlay-%s' "$target" > "$kernel/dtbo.img"
+    expected_vbmeta="$stock/vbmeta-SM-G986B.img"
+    if [[ $target == y2s ]]; then
+        expected_vbmeta="$lineage_stock/vbmeta.img"
+        cp -- "$kernel/boot.img" "$lineage_stock/boot.img"
+        printf 'device=y2s\n' > "$kernel/origin.txt"
+        (cd "$kernel" && sha256sum Image dtb.img dtbo.img > SHA256SUMS)
+    fi
     bash "$work/scripts/package.sh" build --device "$target" --format odin-direct --fast > "$work/$target.log" 2>&1
     packages=("$HYOS_OUT_DIR/package/$target/"*.tar.md5)
     tar -xOf "${packages[0]}" vbmeta.img.lz4 | lz4 -dc > "$work/vbmeta-$target"
     [[ $(od -An -tu1 -j123 -N1 "$work/vbmeta-$target" | tr -d ' ') == 3 ]]
-    [[ $(head -c 123 "$stock/vbmeta-SM-G986B.img" | sha256sum) == $(head -c 123 "$work/vbmeta-$target" | sha256sum) ]]
-    [[ $(tail -c +125 "$stock/vbmeta-SM-G986B.img" | sha256sum) == $(tail -c +125 "$work/vbmeta-$target" | sha256sum) ]]
+    [[ $(head -c 123 "$expected_vbmeta" | sha256sum) == $(head -c 123 "$work/vbmeta-$target" | sha256sum) ]]
+    [[ $(tail -c +125 "$expected_vbmeta" | sha256sum) == $(tail -c +125 "$work/vbmeta-$target" | sha256sum) ]]
     tar -xOf "${packages[0]}" dtbo.img.lz4 | lz4 -dc > "$work/overlay-$target"
     [[ $(sha256sum < "$kernel/dtbo.img") == $(sha256sum < "$work/overlay-$target") ]]
     tar -xOf "${packages[0]}" boot.img.lz4 | lz4 -dc > "$work/boot-$target"
     [[ $(sha256sum < "$kernel/boot.img") == $(sha256sum < "$work/boot-$target") ]]
 done
 grep -q -- '--fatal-reboot-target bootloader' "$HYOS_OUT_DIR/boot-args.log"
-echo 'OK: 5G and LTE packages use the factory vbmeta of configs/avb and the target DTBO; module passes the fatal target'
+echo 'OK: 5G and LTE packages use their pinned vbmeta and DTBO; module passes the fatal target'
 # An unsupported target must reject a stale slot image before resolving normal package inputs.
 slot_dir="$HYOS_OUT_DIR/port/z3s/fs/system/system/etc/hyos990"
 mkdir -p "$slot_dir"

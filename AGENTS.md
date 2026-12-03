@@ -1,5 +1,21 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`). The builder target is `y2s`.
+  This branch pins the 21 November 2026 y2s LineageOS vendor and recovery header, and uses
+  HyperOS `OS4.0.5.0.XPACNXM`, direct kernel boot and a separate `y2s` OTA release channel.
+  Built the y2s kernel and its eight DTBO entries, applied 66 modules, and built and installed
+  19 app and HAL modules. `HyOS990_y2s_20261203.zip` and `OrangeFox_y2s_recovery.tar` use the
+  pinned y2s vbmeta with verification disabled, and the installer checks SM-G986B before writing
+  partitions. Both archive checksums passed and the eight ZIP partitions match their signed
+  images. The recovery uses the y2s kernel and has a verified image hash and AVB signature.
+  The ROM has its own signing keys. The y2s OTA manifest returned HTTP 404, and the OrangeFox
+  and ROM still require first-boot testing on the device.
+  The cloud build kept the signed y2s partition images and saved the build records under
+  `out/verify-recovery/y2s-build-records` after releasing generated staging files. The previous
+  x1slte staging and images were released after comparing their exact copies in its final ZIP.
+  The x1slte and z3s final packages remain in the workspace. See `docs/y2s.md`.
+  The port README links to the `orangefox-y2s` and `ota-y2s` branches of HyOS990-Unofficial.
+
 - 03/12/2026 — Imported the public HyOS990 0.2.7 kernel patches for Perfetto AF_VSOCK
   and Samsung y79a touch sensitivity. Verified the effective configuration and compiled
   the affected kernel objects for z3s and x1slte. Full kernel boot tests and release packages

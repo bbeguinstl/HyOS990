@@ -1,5 +1,9 @@
 # Instructions for Claude — HyOS990
 
+The Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`) uses the `y2s` target, the pinned 21 November
+LineageOS vendor and recovery header, and direct kernel boot. Its OTA channel is `y2s` in
+`bbeguinstl/HyOS990-Unofficial`. See `docs/y2s.md`.
+
 The Galaxy S20 LTE (SM-G980F, `x1slte`) uses the unified LineageOS `x1s` vendor and its own
 LTE kernel fragment and DTBO. The installer and OTA identity use `x1slte`. See `docs/x1slte.md`.
 
