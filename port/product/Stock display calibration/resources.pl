@@ -3,7 +3,8 @@ use strict;
 use warnings;
 
 my ($apk, $folder) = @ARGV;
-my $z3s = ($ENV{HYOS_DEVICE} // '') eq 'z3s';
+my $device = $ENV{HYOS_DEVICE} // '';
+my $lineage_cutout = $device eq 'z3s' || $device eq 'x1slte';
 sub read_file {
     my ($file) = @_;
     open my $input, '<', $file or die "$file: $!";
@@ -92,7 +93,7 @@ if ($apk eq 'AospFrameworkResOverlay') {
     # Samsung hole in WQHD+ pixels (half width 29.6, cutout height 77.6) converted with the
     # density of product/Panel density (588 dpi, 3.675 px/dp). It was 9.867/25.867 dp, computed
     # for 480 dpi: at 588 the declared cutout grew to 72x95 px around a 59 px hole.
-    my $cutout = $z3s
+    my $cutout = $lineage_cutout
         ? 'M 0,0 H -12 V 35 H 12 V 0 H 0 Z @dp'
         : 'M 0,0 H -8.054421768707483 V 21.115646258503403 H 8.054421768707483 V 0 H 0 Z @dp';
     replace("$folder/strings.xml", 'config_mainBuiltInDisplayCutout', $cutout);
@@ -101,7 +102,7 @@ if ($apk eq 'AospFrameworkResOverlay') {
     # device is 114 px on WQHD+ (38 dp at the old 480 dpi). product/Panel density sets 588 dpi
     # (3.675 px/dp, 441 dpi on FHD+), where 38 dp became 140 px, so the 114 px are pinned as
     # 31 dp (114 px WQHD+, ~85 px FHD+). The Samsung stock (4.648 mm, ~96 px) looked squashed.
-    replace("$folder/dimens.xml", $_, $z3s ? '35.0dp' : '31.0dp')
+    replace("$folder/dimens.xml", $_, $lineage_cutout ? '35.0dp' : '31.0dp')
         for qw(status_bar_height_default status_bar_height_portrait);
 } elsif ($apk eq 'DevicesOverlay') {
     # In the Samsung SystemUI, this dimension references

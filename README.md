@@ -11,6 +11,8 @@ OrangeFox, installation, updates, bug reports and the way back to the Samsung fi
 See [bbeguinstl's unofficial HyOS990 port for the Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)](docs/z3s.md)
 for the ROM build, OrangeFox package and OTA channel.
 
+The [Galaxy S20 LTE (SM-G980F, `x1slte`) port guide](docs/x1slte.md) covers the LTE target in development.
+
 **Beta status:** [docs/beta-status.md](docs/beta-status.md) (what works and what does not). Bug reports:
 [Issues](https://github.com/At30c/HyOS990/issues).
 

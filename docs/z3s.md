@@ -39,7 +39,7 @@ image with the boot-to-recovery command. See [OrangeFox](orangefox.md).
 ### OTA
 
 The ROM built with the default configuration queries
-`https://github.com/bbeguinstl/HyOS990/releases/download/z3s/ota-z3s.json`.
+`https://github.com/bbeguinstl/HyOS990-Unofficial/releases/download/z3s/ota-z3s.json`.
 The channel branch is `ota-z3s`. Build and publish the first OTA after the initial ROM
 boots on the SM-G988B. Use a prerelease for the z3s manifest and its parts. See [OTA](ota-updater.md).
 

@@ -1,5 +1,8 @@
 # Instructions for Claude — HyOS990
 
+The Galaxy S20 LTE (SM-G980F, `x1slte`) uses the unified LineageOS `x1s` vendor and its own
+LTE kernel fragment and DTBO. The installer and OTA identity use `x1slte`. See `docs/x1slte.md`.
+
 The Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) build uses its own pinned LineageOS vendor,
 kernel fragment and DTBO, the HyperOS 4.0.5.0 donor, and the OrangeFox HyOS990 ramdisk.
 Its OTA configuration points to a prerelease in `bbeguinstl/HyOS990` for the `ota-z3s` branch.

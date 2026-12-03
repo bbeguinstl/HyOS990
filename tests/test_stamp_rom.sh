@@ -8,7 +8,7 @@ failed() { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
 M="$ROOT/port/system/ROM identification"
 
 # Module: device props and contexts, on both targets; reapplication is refused.
-for target in y2s:SM-G986B y2slte:SM-G985F z3s:SM-G988B; do
+for target in y2s:SM-G986B y2slte:SM-G985F z3s:SM-G988B x1slte:SM-G980F; do
     dev=${target%%:*} model=${target#*:}
     p="$work/$dev/fs/system"; mkdir -p "$p/system/etc/selinux"
     printf 'ro.build.version.incremental=OS4\n' > "$p/system/build.prop"
@@ -52,6 +52,9 @@ if HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$port" --de
 grep -qx 'ro.hyos.timestamp=2000' "$prop" || failed 'refusal changed build.prop'
 printf 'VERSION=1.2.4\nOTA_MANIFEST=https://github.com/At30c/HyOS990-OTA/releases/latest/download/ota-{device}.json\n' > "$conf"
 HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$work/z3s" --device z3s --timestamp 3000
-grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990/releases/download/z3s/ota-z3s.json' \
+grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990-Unofficial/releases/download/z3s/ota-z3s.json' \
     "$work/z3s/fs/system/system/build.prop" || failed 'z3s release channel'
+HYOS_VERSION_CONF=$conf bash "$ROOT/scripts/stamp_rom.sh" --port "$work/x1slte" --device x1slte --timestamp 3000
+grep -qx 'ro.hyos.ota.manifest=https://github.com/bbeguinstl/HyOS990-Unofficial/releases/download/x1slte/ota-x1slte.json' \
+    "$work/x1slte/fs/system/system/build.prop" || failed 'x1slte release channel'
 echo 'test_stamp_rom: ok'

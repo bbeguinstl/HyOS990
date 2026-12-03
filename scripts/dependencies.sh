@@ -213,6 +213,12 @@ HYOS_LINEAGE_Z3S_URL=https://mirrorbits.lineageos.org/full/z3s/20261122/lineage-
 HYOS_LINEAGE_Z3S_SHA256=248d6ef979fefeaa75bab8a18673d7461cc550bdcfcceff72456334ee2293796
 HYOS_LINEAGE_Z3S_RECOVERY_URL=https://mirrorbits.lineageos.org/full/z3s/20261122/recovery.img
 HYOS_LINEAGE_Z3S_RECOVERY_SHA256=2d40ad6550a99a161c045531a2b9b71f2e80bd8a748e48a3a24c071ad99981e0
+# Unified Galaxy S20 package, published by LineageOS as x1s for both LTE and 5G.
+HYOS_LINEAGE_X1S_VERSION=lineage-24.0-20261120-nightly-x1s-signed
+HYOS_LINEAGE_X1S_URL=https://mirrorbits.lineageos.org/full/x1s/20261120/lineage-24.0-20261120-nightly-x1s-signed.zip
+HYOS_LINEAGE_X1S_SHA256=4b3e93bea8539b8ddf45475b2f2ab49f1b1c672b0de52850ae107039dca3eacc
+HYOS_LINEAGE_X1S_RECOVERY_URL=https://mirrorbits.lineageos.org/full/x1s/20261120/recovery.img
+HYOS_LINEAGE_X1S_RECOVERY_SHA256=677434200f46789e5285c3f00b5e25df6fb3b039e57590aef2b4539827ffc807
 HYOS_LINEAGE_KERNEL_URL=https://github.com/LineageOS/android_kernel_samsung_universal9830.git
 HYOS_LINEAGE_KERNEL_COMMIT=97369af7bbd66581d3e993fea083f3eed02d3c20
 HYOS_EXTREMEKRNL_URL=https://github.com/At30c/SSM_990v2BYEXTREME.git

@@ -16,7 +16,7 @@ work="$HYOS_BUILD_DIR/HyosIslandOverlay"
 rm -rf -- "$work"
 mkdir -p -- "$HYOS_BUILD_DIR"
 cp -r -- "$HYOS_MODULE_DIR/overlay" "$work"
-if [[ $HYOS_DEVICE == z3s ]]; then
+if [[ $HYOS_DEVICE == z3s || $HYOS_DEVICE == x1slte ]]; then
     # Keep the same physical dimensions at 560 dpi as the original 588 dpi overlay.
     sed -i 's/>28\.0dp</>29.4dp</g' "$work/res/values/dimens.xml"
 fi

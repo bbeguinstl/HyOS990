@@ -1,5 +1,28 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Updated the z3s and x1slte OTA URLs for the repository rename to
+  `bbeguinstl/HyOS990-Unofficial`. The original repository ID is unchanged and the old
+  releases page redirects to the renamed repository.
+
+- 02/12/2026 — Galaxy S20 LTE Exynos (SM-G980F, `x1slte`) port.
+  - Verified the LineageOS catalog, ZIP and build manifest for the unified `x1s` nightly of
+    20 November. That build lists kernel revision `97369af7bbd6`. The HyOS990 target uses
+    `x1slte.config` and the two LTE-specific overlays from the pinned common tree.
+  - The shared Exynos modules, LTE install guard, initial panel and fingerprint overlay, and
+    dedicated OTA identity are configured for `x1slte`. The 67-module plan, full build dry run,
+    ROM stamp, package and build tests were checked. See `docs/x1slte.md`.
+  - The OrangeFox staging and Odin packaging scripts accept the new target. All seven vendor
+    libraries used by the bundled HIDL gatekeeper match the `x1s` vendor. The CI ramdisk, pinned
+    LineageOS recovery and ROM boot image agree on Android 17 and the November patch level.
+  - Built the kernel, applied 67 modules, and built and installed 19 app and HAL outputs.
+    `HyOS990_x1slte_20261202.zip` and `OrangeFox_x1slte_recovery.tar` passed archive checks.
+    The ZIP uses the SM-G980F model and slot guards. All eight packaged partitions match their
+    signed build images. The recovery uses the same vbmeta and its AVB hash and header were checked.
+    The isolated OTA manifest has no published release. Recovery and ROM boot still need an SM-G980F.
+  - Reclaimed generated z3s images after comparing them with the validated ROM ZIP. Preserved
+    the final ZIP and TAR, the pinned z3s vendor, project sources, signing keys, and build records.
+    The x1slte Product staging tree was released after verifying its signed image and installed Updater.
+
 - 02/12/2026 — The unofficial label in the README and port guide applies to bbeguinstl's
   Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) port.
 
