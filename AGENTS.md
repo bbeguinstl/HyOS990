@@ -1,5 +1,8 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Updated the general target descriptions and build table in the README for
+  the Galaxy S20 Ultra Exynos and Galaxy S20 LTE Exynos branches.
+
 - 03/12/2026 — The README identifies the z3s OTA channel at the top.
 
 - 03/12/2026 — Updated the OTA channel documentation for the `HyOS990-Unofficial` rename.
