@@ -22,9 +22,24 @@ Android 17 needs and has an unreliable MTP.
 
 ## Building
 
+### Galaxy S20 LTE Exynos
+
+Build the `x1slte` kernel in HyOS990 and extract the pinned unified `x1s` LineageOS vendor.
+Stage the LTE device tree, including its own kernel and device trees and the `x1s` TEE files.
+
+```sh
+export HYOS990_DIR=/path/to/HyOS990
+bash scripts/prepare_device.sh x1slte /path/to/fox_12.1/device/samsung/x1slte
+bash scripts/repack_ramdisk.sh x1slte --base ORANGEFOX_CI.img --device-tree PREPARED_X1SLTE_TREE \
+    --header-base LINEAGE_X1S_RECOVERY.img --output OrangeFox_x1slte_recovery.img
+```
+
+Package the image with HyOS990's `scripts/package_orangefox.sh --device x1slte`. Test recovery
+boot, touch, ADB and encrypted storage on the SM-G980F.
+
 ### Galaxy S20 Ultra Exynos
 
-The SM-G988B (`z3s`) recovery here is for [bbeguinstl's unofficial HyOS990 port](https://github.com/bbeguinstl/HyOS990/tree/port-z3s).
+The SM-G988B (`z3s`) recovery here is for [bbeguinstl's unofficial HyOS990 port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s).
 
 Build the HyOS990 z3s kernel and extract its pinned LineageOS vendor first. The staging script
 uses the same Exynos 990 recovery configuration and substitutes the Ultra's device trees,

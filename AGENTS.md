@@ -1,5 +1,13 @@
 # Rules and record — OrangeFox_y2s
 
+- 02/12/2026 — `prepare_device.sh` stages the Galaxy S20 LTE Exynos (SM-G980F, `x1slte`)
+  device tree using the LTE kernel and the unified `x1s` vendor. `repack_ramdisk.sh x1slte`
+  checks the pinned LineageOS recovery and kernel checksums. The seven bundled gatekeeper
+  link inputs match the `x1s` vendor and its TEE files are present. The prepared `z3s` tree
+  matched the previous output. The x1slte image and Odin TAR were built and checked against
+  the LTE kernel, its two DTBO entries, the pinned recovery header, the project AVB key and
+  the `SM-G980F` identity in the ramdisk. Device testing is pending.
+
 - 02/12/2026 — The Galaxy S20 Ultra Exynos section links to bbeguinstl's unofficial
   HyOS990 port for the SM-G988B (`z3s`).
 
