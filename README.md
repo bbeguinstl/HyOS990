@@ -1,9 +1,8 @@
 # HyOS990 — builder
 
-This branch contains the unofficial HyOS990 port for the Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`).
-Use `y2s` as the build target. See the [Galaxy S20+ 5G guide](docs/y2s.md).
-The matching [OrangeFox sources](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-y2s)
-and [OTA channel guide](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/ota-y2s) are on dedicated branches.
+This branch is for sending OTA updates for the y2s (Galaxy S20+ 5G Exynos, SM-G986B).
+
+See the [OTA channel guide](ota/README.md) and the [matching HyOS990 port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-y2s).
 
 Stage-based HyperOS port builder for the Galaxy S20+ (`y2s` and `y2slte`), Galaxy S20 Ultra
 Exynos (`z3s`), and Galaxy S20 LTE Exynos (`x1slte`). Run `build.sh` from the repository root.

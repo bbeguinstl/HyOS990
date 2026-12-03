@@ -1,5 +1,9 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Documented the dedicated SM-G986B OTA channel in `ota/README.md`.
+  The `y2s` release tag targets this branch. The first payload requires device validation
+  and the original y2s signing keys. No release or manifest asset was published.
+
 - 03/12/2026 — Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`). The builder target is `y2s`.
   This branch pins the 21 November 2026 y2s LineageOS vendor and recovery header, and uses
   HyperOS `OS4.0.5.0.XPACNXM`, direct kernel boot and a separate `y2s` OTA release channel.
