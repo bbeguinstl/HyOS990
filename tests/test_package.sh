@@ -95,6 +95,15 @@ for target in y2s y2slte; do
 done
 grep -q -- '--fatal-reboot-target bootloader' "$HYOS_OUT_DIR/boot-args.log"
 echo 'OK: 5G and LTE packages use the factory vbmeta of configs/avb and the target DTBO; module passes the fatal target'
+# An unsupported target must reject a stale slot image before resolving normal package inputs.
+slot_dir="$HYOS_OUT_DIR/port/z3s/fs/system/system/etc/hyos990"
+mkdir -p "$slot_dir"
+touch "$slot_dir/boot_slot.img"
+if bash "$work/scripts/package.sh" build --device z3s --format kernel > "$work/slot-guard.log" 2>&1; then
+    echo 'FAILED: package accepted a ShitBootloader slot image for z3s' >&2; exit 1
+fi
+grep -q 'ShitBootloader kernel slots are disabled for z3s' "$work/slot-guard.log"
+echo 'OK: unsupported targets reject ShitBootloader kernel-slot inputs'
 # Also accepts the double set of overlays in the LTE kernel directory.
 printf overlay-5G > "$HYOS_OUT_DIR/kernel/out/y2slte/dtbo.img"
 printf overlay-LTE > "$HYOS_OUT_DIR/kernel/out/y2slte/dtbo_lte.img"

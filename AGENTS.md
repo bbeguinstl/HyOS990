@@ -1,5 +1,10 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Kernel-slot packaging now requires device support in `device.conf`.
+  The builds for z3s and x1slte use direct kernel boot and reject ShitBootloader artifacts
+  in ROM and OTA staging. Package tests and both devices' negative checks passed. Enabling
+  loader slots requires the matching source and actual-device boot and rollback tests.
+
 - 03/12/2026 — The README identifies the SM-G988B (`z3s`) port. The tester reported that
   OrangeFox and HyperOS booted and that Wi-Fi connects to open networks but fails with a
   correct password on protected networks. Authentication logs are pending.
