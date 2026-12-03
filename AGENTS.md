@@ -1,5 +1,8 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Updated the general target descriptions and build table in the README for
+  the Galaxy S20 Ultra Exynos and Galaxy S20 LTE Exynos branches.
+
 - 03/12/2026 — The README now states the fork's target scope and lists the planned variants.
 
 - 02/12/2026 — The README labels bbeguinstl's Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)
