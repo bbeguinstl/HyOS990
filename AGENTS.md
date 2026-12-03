@@ -1,5 +1,8 @@
 # Rules and record — OrangeFox_y2s
 
+- 03/12/2026 — The README identifies this branch as the SM-G988B (`z3s`) OrangeFox port.
+  OrangeFox booted on the tester's z3s. The tester reported an MTP issue and its diagnosis is pending.
+
 - 02/12/2026 — The Galaxy S20 Ultra Exynos section links to bbeguinstl's unofficial
   HyOS990 port for the SM-G988B (`z3s`).
 
