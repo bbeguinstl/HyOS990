@@ -1,5 +1,7 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Updated the OTA channel documentation for the `HyOS990-Unofficial` rename.
+
 - 02/12/2026 — The README identifies this branch as the OTA channel for bbeguinstl's
   unofficial Galaxy S20 Ultra Exynos (SM-G988B, `z3s`) port.
 
