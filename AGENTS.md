@@ -1,5 +1,13 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Imported the public HyOS990 0.2.7 kernel patches for Perfetto AF_VSOCK
+  and Samsung y79a touch sensitivity. Verified the effective configuration and compiled
+  the affected kernel objects for z3s and x1slte. Full kernel boot tests and release packages
+  are pending. The upstream 0.2.7 changelog does not list a Wi-Fi fix.
+
+- 03/12/2026 — Updated the general target descriptions and build table in the README for
+  the Galaxy S20 Ultra Exynos and Galaxy S20 LTE Exynos branches.
+
 - 03/12/2026 — Kernel-slot packaging now requires device support in `device.conf`.
   The builds for z3s and x1slte use direct kernel boot and reject ShitBootloader artifacts
   in ROM and OTA staging. Package tests and both devices' negative checks passed. Enabling
