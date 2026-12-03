@@ -7,9 +7,9 @@ hyos=$(cd -- "${HYOS990_DIR:-$root/../HyOS990}" && pwd)
 source "$hyos/scripts/dependencies.sh"
 source "$hyos/scripts/device.sh"
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-[[ $# == 2 && ! -e $2 ]] || fail 'Usage: prepare_device.sh z3s|x1slte NEW_DEVICE_DIRECTORY'
+[[ $# == 2 && ! -e $2 ]] || fail 'Usage: prepare_device.sh z3s|x1slte|y2s NEW_DEVICE_DIRECTORY'
 device=$1 dest=$2
-case $device in z3s|x1slte) ;; *) fail 'Use z3s or x1slte.' ;; esac
+case $device in z3s|x1slte|y2s) ;; *) fail 'Use z3s, x1slte or y2s.' ;; esac
 hyos_load_device "$device"
 common="$root/device/samsung/y2s"
 extraction="$HYOS_OUT_DIR/extract/lineage/$HYOS_DEV_VENDOR_CODENAME/$(hyos_catalog VENDOR_VERSION)"

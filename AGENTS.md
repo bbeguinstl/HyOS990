@@ -1,5 +1,14 @@
 # Rules and record — OrangeFox_y2s
 
+- 03/12/2026 — Added a y2s staging and recovery-header override for the SM-G986B build
+  in `HyOS990-Unofficial`. It uses the device's rebuilt kernel and the verified 21 November
+  LineageOS recovery header. Legacy y2s ramdisk-only rebuilds still accept a CI image.
+  The seven gatekeeper libraries and the Android 17 November header fields agree with the ROM base.
+  `OrangeFox_y2s_recovery.tar` contains the 69,009,408-byte recovery, vbmeta and the cache
+  command image. The recovery matched the y2s kernel and device trees, project AVB key, fstab
+  and SM-G986B ramdisk identity. Boot and encrypted storage remain pending on the device.
+  The recovery README links to the corresponding `port-y2s` branch of HyOS990-Unofficial.
+
 - 03/12/2026 — The README lists the Galaxy S20+, Galaxy S20 Ultra Exynos and Galaxy S20 LTE
   Exynos recovery targets and links to the device branches.
 

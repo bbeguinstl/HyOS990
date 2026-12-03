@@ -1,6 +1,7 @@
 # OrangeFox Recovery for HyOS990
 
-This branch contains OrangeFox Recovery for the x1slte (Galaxy S20 LTE Exynos, SM-G980F).
+This branch contains OrangeFox Recovery for the Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`).
+Use it with the [matching HyOS990 port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-y2s).
 
 HyOS990 uses OrangeFox Recovery (`fox_12.1`) for the Galaxy S20+ (`y2s` and `y2slte`),
 [Galaxy S20 Ultra Exynos (`z3s`)](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-z3s)
@@ -24,6 +25,20 @@ OrangeFox provides the F2FS project quota Android 17 needs on `/data`.
 - **Brightness:** 0..486 (the LineageOS kernel has no x100 brightness scale).
 
 ## Building
+
+### Galaxy S20+ 5G Exynos
+
+Build the `y2s` kernel and extract the pinned y2s vendor in HyOS990. Stage the y2s tree and
+repack the compatible HyOS990 ramdisk with the verified LineageOS y2s recovery header.
+
+```sh
+export HYOS990_DIR=/path/to/HyOS990
+bash scripts/prepare_device.sh y2s PREPARED_Y2S_TREE
+bash scripts/repack_ramdisk.sh y2s --base ORANGEFOX_CI.img --device-tree PREPARED_Y2S_TREE \
+    --header-base LINEAGE_Y2S_RECOVERY.img --output OrangeFox_y2s_recovery.img
+```
+
+Use HyOS990's `scripts/package_orangefox.sh --device y2s` to make the Odin TAR.
 
 ### Galaxy S20 LTE Exynos
 
