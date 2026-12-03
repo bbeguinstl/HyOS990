@@ -50,6 +50,9 @@ while (( $# )); do
     esac
 done
 suffix=-lineage vendor_base=lineage
+hyos_load_device "$device" || exit 1
+port_fs="$HYOS_OUT_DIR/port/$device$suffix/fs"
+hyos_check_kernel_slot_inputs "$port_fs" || exit 1
 hyos_check_dependencies ota-payload
 images=$(readlink -m -- "${images:-$HYOS_OUT_DIR/images/$device$suffix}")
 out_dir=$(readlink -m -- "${out_dir:-$HYOS_OUT_DIR/ota/$device$suffix}")
@@ -64,7 +67,6 @@ packer="$HYOS_TOOLS_DIR/ota/bin/payload_packer"
 [[ -x $packer ]] || bash "$root/scripts/payload_packer.sh"
 
 # Super layout of the platform, as in scripts/package.sh.
-hyos_load_device "$device" || exit 1
 GROUP=$HYOS_PLAT_SUPER_GROUP GROUP_SIZE=$HYOS_PLAT_SUPER_GROUP_SIZE
 parts=(system system_ext product vendor odm mi_ext system_dlkm vendor_dlkm)
 read -r -a delta_full <<< "${HYOS_OTA_DELTA_FULL:-system_dlkm}"
@@ -99,7 +101,6 @@ total=$(raw_images "$images" "$work/target")
 # Manifest timestamp and SPL from the port that produced these images: update_engine compares
 # max_timestamp with the running ro.build.date.utc (older = downgrade, refused unless allowed)
 # and the SPL with ro.build.version.security_patch (older = SPL downgrade, needs a data wipe).
-port_fs="$HYOS_OUT_DIR/port/$device$suffix/fs"
 max_ts=$(cat -- "$port_fs"/*/build.prop "$port_fs"/*/etc/build.prop "$port_fs"/system/system/build.prop 2>/dev/null \
     | sed -n 's/^ro\.build\.date\.utc=\([0-9]*\)$/\1/p' | sort -n | tail -1)
 spl=$(sed -n 's/^ro\.build\.version\.security_patch=//p' "$port_fs/system/system/build.prop" 2>/dev/null | tail -1)

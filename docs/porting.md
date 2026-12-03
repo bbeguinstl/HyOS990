@@ -76,7 +76,14 @@ The kernel patch series follows the same idea:
 | `PLATFORM` | Directory in `platforms/` |
 | `VENDOR_CATALOG`, `VENDOR_CODENAME` | Catalog prefix (`_VERSION`, `_URL`, `_SHA256`) and codename of the LineageOS vendor build |
 | `KERNEL_DEVICE_FRAGMENT`, `KERNEL_DTBO_TABLE` | Kernel config fragment and DTBO table |
+| `KERNEL_SLOTS` | Enable ShitBootloader kernel-slot packaging for a supported device (`true`) |
 | `DTBO_NAME` | Name of the DTBO in the kernel ZIP (`dtbo`, or `dtbo_lte` on the S20+ LTE) |
+
+The `z3s` and `x1slte` ports boot the regular kernel, which selects the Virtual A/B system
+slot from `misc`. Their ROM ZIPs and OTA payloads reject inputs from the ShitBootloader
+kernel-slot module. A loader port needs the matching ShitBootloader source and a check of
+each device's `boot`, `misc`, `prism` and recovery partitions. Test direct boot, recovery,
+the kexec transition into both slots and rollback on each device before enabling kernel slots.
 
 ## Recovery and updates: OrangeFox and virtual A/B
 

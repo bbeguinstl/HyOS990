@@ -17,6 +17,7 @@
 set -Eeuo pipefail
 root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
 source "$root/scripts/dependencies.sh"
+source "$root/scripts/device.sh"
 fail() { echo "Error: $*" >&2; exit 1; }
 device='' port='' kernel='' boot_base='' output='' install=false
 while (( $# )); do
@@ -31,6 +32,7 @@ while (( $# )); do
     esac
 done
 [[ -n $device && -d $port && -d $kernel && -f $boot_base && -n $output ]] || fail 'missing device, --port, --kernel, --boot-base or --output.'
+hyos_load_device "$device" && hyos_require_kernel_slots || exit 1
 placeholder="$port/fs/system/system/etc/hyos990/boot_slot.img"
 [[ -e $placeholder ]] || fail "the port has no kernel slot placeholder ($placeholder); module disabled?"
 sbl=${HYOS_SBL_DIR:-"$root/../ShitBootloader"}

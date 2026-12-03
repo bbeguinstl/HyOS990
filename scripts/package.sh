@@ -77,6 +77,7 @@ case $format in all|odin|odin-direct|zip|kernel) ;; *) fail "--format must be al
 [[ $avb_flags =~ ^[0-3]$ ]] || fail "--avb-flags must be 0 to 3."
 images=${images:-"$HYOS_OUT_DIR/images/$device"}
 port=${port:-"$HYOS_OUT_DIR/port/$device"}
+hyos_check_kernel_slot_inputs "$port/fs" || exit 1
 kernel=${kernel:-"$HYOS_OUT_DIR/kernel/out/$device"}
 output=${output:-"$HYOS_OUT_DIR/package/$device"}
 # Base of the boot header and ramdisk: the boot.img built by ExtremeKRNL, or another one
