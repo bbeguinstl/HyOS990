@@ -1,5 +1,7 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — The README identifies this branch as the SM-G980F (`x1slte`) port.
+
 - 03/12/2026 — Updated the z3s and x1slte OTA URLs for the repository rename to
   `bbeguinstl/HyOS990-Unofficial`. The original repository ID is unchanged and the old
   releases page redirects to the renamed repository.

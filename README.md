@@ -1,5 +1,7 @@
 # HyOS990 — builder
 
+This branch contains the HyOS990 port for the x1slte (Galaxy S20 LTE Exynos, SM-G980F).
+
 Stage-based builder of a HyperOS port for the Galaxy S20+ 5G SM-G986B. `build.sh`, at the root,
 is the entry point and runs the stages one at a time. The stages live in `scripts/`:
 dependencies, download, extraction, kernel, port assembly/adaptation, module builds, images
