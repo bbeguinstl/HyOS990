@@ -1,5 +1,9 @@
 # HyOS990 project guidelines and record
 
+- 03/12/2026 — Documented the x1slte OTA channel, its dedicated manifest and the original
+  release signing keys required to update the SM-G980F. The device's first boot and OTA
+  validation are pending.
+
 - 02/12/2026 — The README labels bbeguinstl's Galaxy S20 Ultra Exynos (SM-G988B, `z3s`)
   port as unofficial and links to its branch.
 
