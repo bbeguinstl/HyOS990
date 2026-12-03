@@ -1,5 +1,8 @@
 # Rules and record — OrangeFox_y2s
 
+- 03/12/2026 — The README lists the Galaxy S20+, Galaxy S20 Ultra Exynos and Galaxy S20 LTE
+  Exynos recovery targets and links to the device branches.
+
 - 03/12/2026 — The README identifies this branch as the SM-G988B (`z3s`) OrangeFox port.
   OrangeFox booted on the tester's z3s. The tester reported an MTP issue and its diagnosis is pending.
 
