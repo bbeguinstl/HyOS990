@@ -1,5 +1,8 @@
 # HyOS990 project guidelines and record
 
+- 04/12/2026 — Document the dedicated SM-G985F OTA channel. Publish after confirming
+  the initial signing keys and testing boot and snapshot merge on that model.
+
 - 04/12/2026 — Added the independent SM-G985F (`y2slte`) build on the fork's 0.2.3 base.
   Pin the Xiaomi donor and the shared y2s LineageOS vendor, use direct kernel boot and the
   device's own OTA manifest. The user confirmed the prior Wi-Fi fix worked across the released

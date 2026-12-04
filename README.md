@@ -1,5 +1,8 @@
 # HyOS990 — builder
 
+This branch is for sending OTA updates for the y2slte (Galaxy S20+ LTE Exynos, SM-G985F).
+See the [OTA channel guide](ota/README.md).
+
 This branch contains the HyOS990 Unofficial port for the Galaxy S20+ LTE Exynos (SM-G985F, `y2slte`).
 Use `y2slte` as the build target. Exynos 990 Hub adds diagnostics, system font controls, and
 customization apps to Settings. The installed fork reads the dedicated `y2slte` OTA channel.
