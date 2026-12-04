@@ -1,5 +1,8 @@
 # Instructions for Claude — HyOS990
 
+For existing installations the Hub entry uses the Vector Settings bridge. Keep the installed
+Settings and launcher APKs on their original Xiaomi signing identity in the OTA.
+
 This branch adds the standalone SM-G985F build and Exynos 990 Hub to the fork. The Hub's new
 runtime requires separate on-device boot and update validation for each Exynos model.
 

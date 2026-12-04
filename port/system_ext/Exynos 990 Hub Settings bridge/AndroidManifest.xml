@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.hyos.exynoshub.settingsbridge">
+    <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="35" />
+    <application android:label="Exynos 990 Hub Settings bridge" android:allowBackup="false" />
+</manifest>

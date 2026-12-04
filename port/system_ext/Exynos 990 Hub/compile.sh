@@ -41,6 +41,12 @@ chmod 0755 "$aapt2"
     -o "$hub/Exynos990Hub.apk"
 (cd "$work/dex" && zip -q -0 -X "$hub/Exynos990Hub.apk" classes.dex)
 
+# Existing installations use the Settings bridge and retain their original Settings APK.
+if [[ $HYOS_DEVICE != y2slte ]]; then
+    printf 'Exynos 990 Hub built for the OTA Settings bridge.\n' >&2
+    exit 0
+fi
+
 # Preserve the original resource table and all DEX entries other than MiuiSettings' classes2.dex.
 source_apk="$HYOS_PARTITION_DIR/priv-app/Settings/Settings.apk"
 digest=2ad1f138457c5f60b045cf41e18babc7e8bcc36c123526f7ddc6ca15b906d655

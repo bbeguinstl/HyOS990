@@ -1,0 +1,2 @@
+system_ext/app/Exynos990HubSettingsBridge 0 0 755 capabilities=0x0
+system_ext/app/Exynos990HubSettingsBridge/Exynos990HubSettingsBridge.apk 0 0 644 capabilities=0x0

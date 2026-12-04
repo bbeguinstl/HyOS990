@@ -80,5 +80,10 @@ timeout 10 "$cli" scope add "$ceiler" com.android.settings/0 || fail 'HyperCeile
 timeout 10 "$cli" scope add "$light" miui.systemui.plugin/0 || fail 'HyperLight scope setup failed.'
 timeout 10 "$cli" scope add "$catalogue" com.android.systemui/0 || fail 'Fingerprint Catalogue scope setup failed.'
 timeout 10 "$cli" modules enable "$ceiler" "$light" "$catalogue" || fail 'Vector could not enable the customization apps.'
+bridge=io.hyos.exynoshub.settingsbridge
+if pm path "$bridge" | grep -q '^package:'; then
+    timeout 10 "$cli" scope add "$bridge" com.android.settings/0 || fail 'Hub Settings scope setup failed.'
+    timeout 10 "$cli" modules enable "$bridge" || fail 'Vector could not enable the Hub Settings entry.'
+fi
 touch "$state/ready"
 status ready
