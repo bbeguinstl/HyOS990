@@ -86,13 +86,10 @@ for target in y2s y2slte; do
     printf boot-extremekrnl > "$kernel/boot.img"
     printf common-dtb > "$kernel/dtb.img"
     printf 'overlay-%s' "$target" > "$kernel/dtbo.img"
-    expected_vbmeta="$stock/vbmeta-SM-G986B.img"
-    if [[ $target == y2s ]]; then
-        expected_vbmeta="$lineage_stock/vbmeta.img"
-        cp -- "$kernel/boot.img" "$lineage_stock/boot.img"
-        printf 'device=y2s\n' > "$kernel/origin.txt"
-        (cd "$kernel" && sha256sum Image dtb.img dtbo.img > SHA256SUMS)
-    fi
+    expected_vbmeta="$lineage_stock/vbmeta.img"
+    cp -- "$kernel/boot.img" "$lineage_stock/boot.img"
+    printf 'device=%s\n' "$target" > "$kernel/origin.txt"
+    (cd "$kernel" && sha256sum Image dtb.img dtbo.img > SHA256SUMS)
     bash "$work/scripts/package.sh" build --device "$target" --format odin-direct --fast > "$work/$target.log" 2>&1
     packages=("$HYOS_OUT_DIR/package/$target/"*.tar.md5)
     tar -xOf "${packages[0]}" vbmeta.img.lz4 | lz4 -dc > "$work/vbmeta-$target"
@@ -107,17 +104,21 @@ done
 grep -q -- '--fatal-reboot-target bootloader' "$HYOS_OUT_DIR/boot-args.log"
 echo 'OK: 5G and LTE packages use their pinned vbmeta and DTBO; module passes the fatal target'
 # An unsupported target must reject a stale slot image before resolving normal package inputs.
-slot_dir="$HYOS_OUT_DIR/port/z3s/fs/system/system/etc/hyos990"
-mkdir -p "$slot_dir"
-touch "$slot_dir/boot_slot.img"
-if bash "$work/scripts/package.sh" build --device z3s --format kernel > "$work/slot-guard.log" 2>&1; then
-    echo 'FAILED: package accepted a ShitBootloader slot image for z3s' >&2; exit 1
-fi
-grep -q 'ShitBootloader kernel slots are disabled for z3s' "$work/slot-guard.log"
+for target in z3s y2slte; do
+    slot_dir="$HYOS_OUT_DIR/port/$target/fs/system/system/etc/hyos990"
+    mkdir -p "$slot_dir"
+    touch "$slot_dir/boot_slot.img"
+    if bash "$work/scripts/package.sh" build --device "$target" --format kernel > "$work/slot-guard.log" 2>&1; then
+        echo "FAILED: package accepted a ShitBootloader slot image for $target" >&2; exit 1
+    fi
+    grep -q "ShitBootloader kernel slots are disabled for $target" "$work/slot-guard.log"
+    rm -- "$slot_dir/boot_slot.img"
+done
 echo 'OK: unsupported targets reject ShitBootloader kernel-slot inputs'
 # Also accepts the double set of overlays in the LTE kernel directory.
 printf overlay-5G > "$HYOS_OUT_DIR/kernel/out/y2slte/dtbo.img"
 printf overlay-LTE > "$HYOS_OUT_DIR/kernel/out/y2slte/dtbo_lte.img"
+(cd "$HYOS_OUT_DIR/kernel/out/y2slte" && sha256sum Image dtb.img dtbo.img dtbo_lte.img > SHA256SUMS)
 bash "$work/scripts/package.sh" build --device y2slte --format odin-direct --fast > "$work/dual.log" 2>&1
 packages=("$HYOS_OUT_DIR/package/y2slte/"*.tar.md5)
 tar -xOf "${packages[0]}" dtbo.img.lz4 | lz4 -dc > "$work/overlay-dual"
@@ -165,6 +166,7 @@ grep -q 'Incomplete kernel build' "$work/incomplete.log"
 echo 'OK: packaging refuses a kernel with an incomplete build'
 # The LTE kernel ZIP depends neither on partition images nor on the 5G overlay.
 rm -- "$HYOS_OUT_DIR/kernel/out/y2slte/.hyos-kernel-incomplete" "$HYOS_OUT_DIR/kernel/out/y2slte/dtbo_lte.img"
+(cd "$HYOS_OUT_DIR/kernel/out/y2slte" && sha256sum Image dtb.img dtbo.img > SHA256SUMS)
 bash "$work/scripts/package.sh" build --device y2slte --format kernel --images "$work/no-images" --output "$work/kernel-standalone" > "$work/kernel-standalone.log" 2>&1 || { cat "$work/kernel-standalone.log"; exit 1; }
 zipfile="$work/kernel-standalone/HyOS990_kernel_y2slte_$(date +%Y%m%d).zip"
 unzip -t "$zipfile" > /dev/null

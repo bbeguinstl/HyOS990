@@ -12,6 +12,8 @@
   API 102 runtime with separate initial hook scopes. Device validation is pending.
   Disable the ShitBootloader slot module for the direct-boot build and keep the model-specific
   virtual A/B layout. Package the LTE kernel and DTBO in the companion OrangeFox tar.
+  The packaging fixture uses the pinned LineageOS vbmeta for both S20+ variants and confirms
+  that a stale ShitBootloader slot image is rejected for the SM-G985F.
   The clean SM-G985F installation also includes a port-signed Rust launcher and its original
   companion APK. Existing installations retain the Xiaomi launcher signing identity.
 
