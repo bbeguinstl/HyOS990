@@ -1,5 +1,14 @@
 # Rules and record — OrangeFox_y2s
 
+- 04/12/2026 — The README identifies this branch as the Galaxy S20 5G Exynos recovery and links
+  the corresponding `port-x1s` branch.
+
+- 03/12/2026 — Added Galaxy S20 5G Exynos SM-G981B (`x1sxxx`) to the staging and ramdisk
+  tools. The build uses the x1s kernel and DTBO set, the pinned unified LineageOS x1s
+  recovery header and the compatible HyOS990 ramdisk. Verified the Odin TAR, all five DTBO
+  entries, the AVB hash with the x1s key, the ramdisk model and the fstab. Device boot is pending.
+  See the README.
+
 - 03/12/2026 — Added a y2s staging and recovery-header override for the SM-G986B build
   in `HyOS990-Unofficial`. It uses the device's rebuilt kernel and the verified 21 November
   LineageOS recovery header. Legacy y2s ramdisk-only rebuilds still accept a CI image.

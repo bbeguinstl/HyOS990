@@ -14,8 +14,8 @@
 # redone by avbroot with the HyOS990 AVB key (scripts/avb.sh: the private release key when present,
 # otherwise the AOSP testkey_rsa4096 the CI build uses).
 #
-# Usage: scripts/repack_ramdisk.sh y2s|y2slte|z3s|x1slte [--base IMAGE] [--output IMAGE] [--compress keep|xz|gzip|lz4]
-#        z3s and x1slte need --device-tree DIR (prepare_device.sh) and --header-base LINEAGE_RECOVERY.
+# Usage: scripts/repack_ramdisk.sh y2s|y2slte|z3s|x1slte|x1s [--base IMAGE] [--output IMAGE] [--compress keep|xz|gzip|lz4]
+#        z3s, x1slte and x1s need --device-tree DIR (prepare_device.sh) and --header-base LINEAGE_RECOVERY.
 #        y2s also accepts both arguments to use a rebuilt kernel and the pinned boot header.
 #        HYOS990_DIR (default ../HyOS990) supplies bootimg.sh, avbroot and the key.
 set -Eeuo pipefail
@@ -24,7 +24,7 @@ fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 variant='' base='' output='' compress=keep header_base='' dev=''
 while (( $# )); do
     case $1 in
-        y2s|y2slte|z3s|x1slte) variant=$1; shift ;;
+        y2s|y2slte|z3s|x1slte|x1s) variant=$1; shift ;;
         --base|--output|--compress|--device-tree|--header-base)
             (( $# >= 2 )) || fail "missing value for $1"
             case $1 in
@@ -39,7 +39,7 @@ while (( $# )); do
         *) fail "unknown option: $1" ;;
     esac
 done
-[[ -n $variant ]] || fail 'give the variant: y2s, y2slte, z3s or x1slte'
+[[ -n $variant ]] || fail 'give the variant: y2s, y2slte, z3s, x1slte or x1s'
 hyos=$(cd -- "${HYOS990_DIR:-$root/../HyOS990}" && pwd)
 bootimg="$hyos/scripts/bootimg.sh"
 avbroot="$hyos/out/tools/avb/bin/avbroot"
@@ -58,7 +58,7 @@ if [[ -z $base ]]; then
 fi
 [[ -f $base ]] || fail "base image missing: $base"
 kernel_args=()
-if [[ $variant == z3s || $variant == x1slte || ( $variant == y2s && -n $dev$header_base ) ]]; then
+if [[ $variant == z3s || $variant == x1slte || $variant == x1s || ( $variant == y2s && -n $dev$header_base ) ]]; then
     [[ -n $dev && -f $header_base ]] || fail "$variant needs a prepared device tree and a LineageOS recovery header."
     source "$hyos/scripts/dependencies.sh"
     source "$hyos/scripts/device.sh"
@@ -73,7 +73,7 @@ if [[ $variant == z3s || $variant == x1slte || ( $variant == y2s && -n $dev$head
     (cd "$kernel" && sha256sum -c --quiet SHA256SUMS)
     kernel_args=(--kernel "$kernel/Image" --dtb "$kernel/dtb.img" --recovery-dtbo "$kernel/dtbo.img")
 else
-    [[ -z $dev && -z $header_base ]] || fail 'device tree and header overrides are only used for z3s, x1slte and y2s.'
+    [[ -z $dev && -z $header_base ]] || fail 'device tree and header overrides are not supported for y2slte.'
     dev="$root/device/samsung/y2s"
     header_base=$base
 fi
