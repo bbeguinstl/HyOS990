@@ -1,5 +1,16 @@
 # Instructions for Claude — HyOS990
 
+After 0.2.3, distribute updates through each model's virtual A/B OTA channel. See `docs/ota-updater.md` for
+the current partition limits and device validation.
+
+The HyOS990 Unofficial 0.2.3 full recovery release is recorded in `CHANGELOG.md`. Its upstream
+0.2.7 fingerprint HAL uses the target touchscreen rectangle from the vendor build properties.
+WPA2/WPA3 association, fingerprint enrollment, and the lock-screen editor still need device checks.
+
+The Galaxy S20 5G Exynos (SM-G981B, `x1sxxx`) uses the `x1s` target, the unified LineageOS
+vendor shared with `x1slte`, the `x1s.config` fragment and its own five-entry DTBO table.
+See `docs/x1s.md`.
+
 The Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`) uses the `y2s` target, the pinned 21 November
 LineageOS vendor and recovery header, and direct kernel boot. Its OTA channel is `y2s` in
 `bbeguinstl/HyOS990-Unofficial`. See `docs/y2s.md`.

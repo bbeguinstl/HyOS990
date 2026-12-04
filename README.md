@@ -1,12 +1,12 @@
 # HyOS990 — builder
 
-This branch contains the unofficial HyOS990 port for the Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`).
-Use `y2s` as the build target. See the [Galaxy S20+ 5G guide](docs/y2s.md).
-The matching [OrangeFox sources](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-y2s)
-and [OTA channel guide](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/ota-y2s) are on dedicated branches.
+This branch contains the unofficial HyOS990 port for the Galaxy S20 5G Exynos (SM-G981B, `x1sxxx`).
+Use `x1s` as the build target. See the [Galaxy S20 5G guide](docs/x1s.md).
+The matching [OrangeFox sources](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-x1s)
+and [OTA channel guide](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/ota-x1s) are on dedicated branches.
 
 Stage-based HyperOS port builder for the Galaxy S20+ (`y2s` and `y2slte`), Galaxy S20 Ultra
-Exynos (`z3s`), and Galaxy S20 LTE Exynos (`x1slte`). Run `build.sh` from the repository root.
+Exynos (`z3s`), and Galaxy S20 LTE (`x1slte`) and 5G (`x1s`) Exynos. Run `build.sh` from the repository root.
 It runs the stages in `scripts/` one at a time:
 dependencies, download, extraction, kernel, port assembly/adaptation, module builds, images
 and packaging. How the port works on the device is still being validated.
@@ -336,6 +336,7 @@ only shows the download commands.
 | `y2slte` | Galaxy S20+ LTE | `SM-G985F` |
 | [`z3s`](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-z3s) | Galaxy S20 Ultra Exynos | `SM-G988B` |
 | [`x1slte`](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-x1slte) | Galaxy S20 LTE Exynos | `SM-G980F` |
+| [`x1s`](docs/x1s.md) | Galaxy S20 5G Exynos | `SM-G981B` |
 
 The devices are data, not code (01/12/2026): `devices/<device>/device.conf` (model, platform, LineageOS
 vendor, kernel fragment, DTBO table) and `platforms/<platform>/platform.conf` (kernel source and series,
@@ -389,19 +390,10 @@ error reports, and `package.sh` copies that file to the root of the recovery ZIP
 
 ### OTA update (HyperOS Updater)
 
-The `product/ROM updater` module makes HyperOS's "Update system" query the manifest in
-`ro.hyos.ota.manifest`, download the recovery ZIP (in parts, through a local proxy) and install
-it through TWRP (`openrecoveryscript`); the Xiaomi servers are out of the app's reach. To publish
-a version (change `VERSION` first: the Updater confirms success by the version):
-
-```bash
-./build.sh y2slte --from base --to package --format zip
-scripts/ota_publish.sh prepare --device y2slte --changelog changelog.txt
-scripts/ota_publish.sh upload --device y2slte
-gh release edit <version> -R OWNER/REPOSITORY --draft=false --latest
-```
-
-Manifest format, flow and limits in `docs/ota-updater.md`. Not tested on the device.
+After 0.2.3, HyOS990 Unofficial distributes updates through the virtual A/B OTA channel for
+each model. The `product/ROM updater` module reads the manifest in `ro.hyos.ota.manifest` and
+hands the signed payload to Android's `update_engine`. The current payload covers the dynamic
+partitions. See the [OTA guide](docs/ota-updater.md#publishing) for publishing and device checks.
 
 With the matching firmwares already extracted, build from the kernel to the packages:
 

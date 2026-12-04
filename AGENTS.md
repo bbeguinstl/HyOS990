@@ -1,5 +1,47 @@
 # HyOS990 project guidelines and record
 
+- 04/12/2026 — The README identifies this branch as the x1sxxx port (SM-G981B) and links its
+  recovery and OTA branches. Future HyOS990 Unofficial updates use the virtual A/B OTA channel for
+  each target. The 0.2.3 recovery ZIPs are the existing installation packages. Validate the
+  installed signing keys, model, and update on that model before publishing. Hold changes to
+  boot, DTBO, or recovery until they can be delivered safely through OTA. The current payload
+  covers the dynamic partitions. See `docs/install.md` and `docs/ota-updater.md`.
+
+- 03/12/2026 — Added `CHANGELOG.md` for the 0.2.3 full recovery release, including the public
+  GoFile groups and device checks still pending. The SM-G988B Wi-Fi logs reproduce the SAE/PSK
+  switch seen on the SM-G986B, followed by association rejection. The imported 0.2.7 HAL reads
+  `ro.vendor.fingerprint.tsp_fod_rect` before enrollment and authentication. The vendor module now
+  keeps the upstream rectangle on y2s and uses the native LineageOS sensor location on z3s, x1s and
+  x1slte. Its SELinux policy lets the fingerprint HAL follow the Samsung touchscreen class symlink
+  and read the property. The four ZIPs passed build-host checks for the model, package integrity,
+  signed partitions and matching recovery. The x1slte Wi-Fi module matched the donor byte for byte.
+  Verified GoFile upload receipts for all four ZIPs and four TARs, grouped as 5G and LTE. Enrollment
+  and unlock still need checks on the devices.
+
+- 03/12/2026 — For the next full recovery ZIPs, the tester's SM-G986B logs showed that a
+  WPA2-only association selected PSK, then the supplicant attempted SAE authentication through
+  the firmware-managed SAE/PSK upgrade path. The `system/Wi-Fi SAE offload compatibility`
+  module disables that offload in the Wi-Fi APEX for y2s, z3s and x1s while retaining normally
+  negotiated WPA3. The module rebuilt and signed using the y2s key. Device WPA2/WPA3 tests are
+  pending. The user confirmed x1slte Wi-Fi works and asked to keep its Wi-Fi unchanged.
+  The lock-screen editor reads `persist.sys.miui_resolution` and assumes FHD+ when it is empty.
+  The display modules now supply the per-device WQHD+ tuple on initial boot. The minimal
+  debloat removes Mi Shop, Xiaomi Youpin and Duokan Reader from optional `product/data-app`.
+  Added Galaxy S20 5G Exynos SM-G981B (`x1sxxx`) as build target `x1s`, with its own kernel,
+  five DTBO entries and OrangeFox model checks. The tester reports the previous y2s, z3s and
+  x1slte ROMs booted. The x1slte second-SIM report still needs radio logs. These builds will be
+  delivered as full recovery ZIPs.
+  Adapted At30c's public y2slte 0.2.7 release. `scripts/upstream_vendor_027.sh` checks the 128
+  compressed vendor blocks and the reconstructed image. The selected fingerprint and vibrator
+  binaries retain their upstream notices. All three vendor bases use the same original
+  fingerprint interface and link libraries. The y2s vibrator firmware matches the effect table.
+  The S20 and S20 Ultra firmware hashes differ, so those targets keep their existing services.
+  The Samsung NFC service and donor NFC APK match the 0.2.7 copies. The SELinux policy compiled
+  on the host after omitting its unsupported policy capability. Also imported the per-subscription
+  2G restriction with both ITelephony transaction numbers checked, the launch preloader removal
+  and the single-instruction Xiaomi compositor fix. The kernel series includes the AF_VSOCK and
+  touch-sensitivity patches. Direct boot remains in use on these targets.
+
 - 03/12/2026 — Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`). The builder target is `y2s`.
   This branch pins the 21 November 2026 y2s LineageOS vendor and recovery header, and uses
   HyperOS `OS4.0.5.0.XPACNXM`, direct kernel boot and a separate `y2s` OTA release channel.

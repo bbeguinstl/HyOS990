@@ -6,3 +6,6 @@
 # system and Xiaomi apps match (scale 1.0), close to Samsung's 384 dp.
 ro.sf.lcd_density=588
 persist.miui.density_v2=588
+# Initial WQHD+ mode read by the lock-screen editor. Settings rewrites this
+# tuple when the display mode changes.
+persist.sys.miui_resolution=1440,3200,588

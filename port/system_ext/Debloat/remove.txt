@@ -20,3 +20,7 @@ etc/permissions/privapp-permission-xpan.xml
 app/PowerOffAlarm
 bin/dpmd
 etc/init/dpmd.rc
+
+# HyOS990 0.2.7 (At30c) removes the restarting app launch preloader.
+bin/iorapd
+etc/init/init.launch_boost.rc

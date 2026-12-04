@@ -129,13 +129,22 @@ always points to the newest release.
 
 ## Publishing
 
+After the 0.2.3 recovery release, distribute HyOS990 Unofficial updates through each target's
+own virtual A/B OTA channel in `bbeguinstl/HyOS990-Unofficial`. The channels use the `y2s`, `z3s`,
+`x1s`, and `x1slte` release tags and their corresponding `ota-*` branches. Verify the OTA signing
+key against the certificate in the installed build, confirm the target and base version,
+and validate installation, reboot, and snapshot merge on that model before public release.
+`scripts/ota_payload.sh` packages the dynamic partitions. Hold boot, DTBO, and recovery changes
+until a validated OTA path is available for them.
+
 For z3s, `scripts/ota_payload.sh z3s` generates the Virtual A/B OTA ZIP from the
 device's images. Then use `scripts/ota_publish.sh prepare --device z3s` and
 `scripts/ota_publish.sh upload --device z3s`. The upload targets the `z3s` prerelease
 in `bbeguinstl/HyOS990-Unofficial`, backed by the `ota-z3s` branch. The versioned parts are uploaded
 before the manifest. Publish the first draft with `gh release edit z3s -R bbeguinstl/HyOS990-Unofficial
---draft=false --prerelease --latest=false`. The updater on y2slte uses the existing latest
-release in `At30c/HyOS990-OTA`.
+--draft=false --prerelease --latest=false`.
+
+The legacy example below documents the upstream y2slte channel in `At30c/HyOS990-OTA`.
 
 ```bash
 # 1. Change VERSION in configs/version.conf, generate images and the recovery ZIP

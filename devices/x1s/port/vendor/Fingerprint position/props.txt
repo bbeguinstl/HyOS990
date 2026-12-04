@@ -1,0 +1,5 @@
+# LineageOS x1s SystemUI overlay, 0444995ca237: 2500 px center y and 44.85 um pixel pitch.
+# A centered 9 mm sensor is approximately 200 px at the native 1440x3200 resolution.
+@build.prop
+persist.vendor.sys.fp.fod.location.X_Y=620,2400
+persist.vendor.sys.fp.fod.size.width_height=200,200

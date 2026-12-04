@@ -6,7 +6,7 @@ root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
 source "$root/scripts/dependencies.sh"
 source "$root/scripts/device.sh"
 fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
-usage='Usage: scripts/package_orangefox.sh [--device z3s|x1slte|y2s] RECOVERY_IMAGE OUTPUT_DIRECTORY'
+usage='Usage: scripts/package_orangefox.sh [--device z3s|x1slte|x1s|y2s] RECOVERY_IMAGE OUTPUT_DIRECTORY'
 device=z3s
 if [[ ${1:-} == --device ]]; then
     [[ $# == 4 ]] || fail "$usage"
@@ -14,7 +14,7 @@ if [[ ${1:-} == --device ]]; then
     shift 2
 fi
 [[ $# == 2 && -f $1 ]] || fail "$usage"
-case $device in z3s|x1slte|y2s) ;; *) fail "$usage" ;; esac
+case $device in z3s|x1slte|x1s|y2s) ;; *) fail "$usage" ;; esac
 recovery=$(readlink -f -- "$1")
 hyos_check_dependencies recovery-images build
 hyos_check_dependencies avb

@@ -1,6 +1,6 @@
 # Installing HyOS990
 
-Guide for testers. HyOS990 is an unofficial HyperOS port for the Samsung Galaxy S20+, built on the
+Guide for testers. HyOS990 is an unofficial HyperOS port for the Samsung Galaxy S20 family, built on the
 LineageOS 24.0 vendor. It is a beta: expect bugs, keep backups, and read the whole guide before
 starting.
 
@@ -13,7 +13,10 @@ after going back to stock).
 | Model | Codename | Status |
 |---|---|---|
 | Galaxy S20+ LTE, SM-G985F | `y2slte` | Tested |
-| Galaxy S20+ 5G, SM-G986B | `y2s` | Not tested yet; do not install without talking to the project first |
+| Galaxy S20+ 5G, SM-G986B | `y2s` | First build boots. Follow-up Wi-Fi and display checks pending |
+| Galaxy S20 Ultra Exynos, SM-G988B | `z3s` | First build boots. Follow-up Wi-Fi and display checks pending |
+| Galaxy S20 LTE Exynos, SM-G980F | `x1slte` | First build boots. Second physical SIM needs testing |
+| Galaxy S20 5G Exynos, SM-G981B | `x1s` | First device test pending |
 
 Only the Exynos models. The Snapdragon models (SM-G986U, SM-G9860 and others) are not supported:
 the installer checks the model and refuses other devices.
@@ -22,10 +25,10 @@ the installer checks the model and refuses other devices.
 
 - A computer with Odin 3.14 or newer (Windows) or `odin4`/Heimdall (Linux, macOS), Samsung USB
   drivers on Windows, `adb` (Android platform-tools) and a good USB cable.
-- From the [download folder](https://gofile.io/d/dQycO1N9) (beta 0.2.2, S20+ LTE only):
-  - `OrangeFox_y2slte_recovery.tar` (OrangeFox recovery, the `vbmeta.img` with verification
+- From the download folder for the phone's exact model:
+  - `OrangeFox_<device>_recovery.tar` (OrangeFox recovery, the `vbmeta.img` with verification
     disabled and a small `cache.img` that boots the recovery after the flash, for Odin);
-  - `HyOS990_y2slte_20261130.zip` (full ROM, installed from the recovery);
+  - The matching `HyOS990` full ZIP, installed from the recovery;
   - `SHA256SUMS`: check both files before flashing (`sha256sum -c SHA256SUMS` on Linux/macOS,
     `certutil -hashfile FILE SHA256` on Windows);
   - optionally the KernelSU-Next Manager APK listed in the release notes.
@@ -111,20 +114,18 @@ suffix; use the recovery from the same release. Nothing was written in that case
 
 ## 5. Updates
 
-HyOS990 updates through the system updater (Settings → About phone → version → check for updates),
-as a virtual A/B update: it downloads the whole system (about 6 GB), writes it to the other slot in
-the background and asks to reboot. The phone keeps working while it installs.
+After installing HyOS990 Unofficial 0.2.3, get subsequent updates through
+**Settings → About phone → version → Check for updates**. The updater uses your model's
+virtual A/B OTA channel. It installs the update to the other slot in the background and prompts
+you to reboot. The 0.2.3 recovery ZIP remains available for initial installation.
 
 - After the update reboot, the system finishes merging the update for a few minutes. In one test
   the phone rebooted once during that merge and then finished normally; if it happens to you, let
   it boot and report it.
 - **Do not Format Data or flash anything from the recovery while an update is pending or merging**
   (between the update reboot and a few minutes after it): the new system would no longer boot.
-- System updates do not update the kernel. Kernel updates, when needed, come as a separate ZIP
-  for the recovery and are announced in the release notes.
-
-Installing a newer full ZIP from the recovery also works (it resets the slot to `_a`); Format Data
-is only needed when the release notes say so.
+- The current OTA payload covers the dynamic partitions. Changes to boot, DTBO, or recovery need
+  a validated OTA path for those partitions before release.
 
 ## 6. Reporting bugs
 

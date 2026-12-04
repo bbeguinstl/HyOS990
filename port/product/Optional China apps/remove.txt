@@ -1,0 +1,4 @@
+# Independently installed consumer apps under product/data-app.
+data-app/MiShop
+data-app/MIUIYoupin
+data-app/MIUIDuokanReader
