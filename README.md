@@ -1,9 +1,18 @@
 # HyOS990 — builder
 
-This branch contains the unofficial HyOS990 port for the Galaxy S20 5G Exynos (SM-G981B, `x1sxxx`).
-Use `x1s` as the build target. See the [Galaxy S20 5G guide](docs/x1s.md).
-The matching [OrangeFox sources](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-x1s)
-and [OTA channel guide](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/ota-x1s) are on dedicated branches.
+This branch contains the HyOS990 Unofficial port for the Galaxy S20+ LTE Exynos (SM-G985F, `y2slte`).
+Use `y2slte` as the build target. Exynos 990 Hub adds diagnostics, system font controls, and
+customization apps to Settings. The installed fork reads the dedicated `y2slte` OTA channel.
+
+The Hub is below **My device**. It gathers filtered Wi-Fi, fingerprint and SIM status locally,
+shows recent boots, and displays the installed build's update channel. **System font** previews a
+`.ttf` or `.otf` file, then applies or restores the default UI typeface through KernelSU after a
+restart. Apps that bundle their own fonts may keep them.
+
+On a clean installation, the ROM stages KernelSU and the LSPosed components after Android starts.
+Restart once when the Hub shows that the runtime is ready to initialize. Open HyperCeiler,
+HyperLight and Fingerprint Catalogue from the Hub to customize their supported apps. The SM-G985F
+initial build also includes the Rust launcher and its companion.
 
 Stage-based HyperOS port builder for the Galaxy S20+ (`y2s` and `y2slte`), Galaxy S20 Ultra
 Exynos (`z3s`), and Galaxy S20 LTE (`x1slte`) and 5G (`x1s`) Exynos. Run `build.sh` from the repository root.
@@ -390,7 +399,7 @@ error reports, and `package.sh` copies that file to the root of the recovery ZIP
 
 ### OTA update (HyperOS Updater)
 
-After 0.2.3, HyOS990 Unofficial distributes updates through the virtual A/B OTA channel for
+HyOS990 Unofficial distributes updates through the virtual A/B OTA channel for
 each model. The `product/ROM updater` module reads the manifest in `ro.hyos.ota.manifest` and
 hands the signed payload to Android's `update_engine`. The current payload covers the dynamic
 partitions. See the [OTA guide](docs/ota-updater.md#publishing) for publishing and device checks.

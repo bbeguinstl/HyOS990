@@ -246,6 +246,27 @@ HYOS_YQ_VERSION=4.54.3
 HYOS_UPDATER_COMMIT=d421c37056fd831ddbd75456cb7b35fb47f1427c
 # apktool (iBotPeaches/Apktool, Apache-2.0): SHA-256 published in the GitHub release.
 HYOS_APKTOOL_VERSION=3.0.3
+HYOS_HUB_SDK_URL=https://dl.google.com/android/repository/platform-35-ext15_r01.zip
+HYOS_HUB_SDK_SHA1=ce757091f933b7ac646bf197ce8957cc73b95614
+HYOS_HUB_ANDROID_JAR_SHA256=aec874bb691a604a64b93c907b65c26bcc1311050e09413cf050bc5bd9e68488
+HYOS_HUB_D8_URL=https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.7.18/r8-8.7.18.jar
+HYOS_HUB_D8_SHA256=58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903
+HYOS_HYPERCEILER_URL=https://github.com/ReChronoRain/HyperCeiler/releases/download/2.11.170/HyperCeiler-2.11.170-20261123-release.apk
+HYOS_HYPERCEILER_SHA256=e1492ce66651e95dc5bf77e84eef6d6672f3e9d92ede913789e3e454a7c59fcc
+HYOS_HYPERLIGHT_URL=https://github.com/KiminonawaResa/HyperLight/releases/download/1.2.4%28API_102%29-LiquidGlass/HyperLight_1.2.4.API-102.-LiquidGlass.apk
+HYOS_HYPERLIGHT_SHA256=89445a5909e94962343bb70df6197f517cf27daab945c820741e4ea260b9d69a
+HYOS_FINGERPRINT_CATALOGUE_URL=https://github.com/Xposed-Modules-Repo/com.custombeta.fingerprintcataloge/releases/download/130-1.3.0/app-release.apk
+HYOS_FINGERPRINT_CATALOGUE_SHA256=e2087f2f6dfd70b30cd9df82cccbc56d9c12345780a5f925adbcf10fa83ff8b3
+HYOS_KSUNEXT_MANAGER_URL=https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.0/KernelSU_Next_v3.4.0_33294-release.apk
+HYOS_KSUNEXT_MANAGER_SHA256=50339a93c0f812b8a72c1a387a1b441891e3df0f20b2d9daf80fd798d04b3de8
+HYOS_VECTOR_URL=https://github.com/JingMatrix/Vector/releases/download/v2.2/Vector-v2.2-3080-Release.zip
+HYOS_VECTOR_SHA256=9ee8323575d615f7b3f1076ff60b2a63a49390ef11881b52632311a37f6f79cc
+HYOS_NEOZYGISK_URL=https://github.com/JingMatrix/NeoZygisk/releases/download/v2.4/NeoZygisk-v2.4-289-release.zip
+HYOS_NEOZYGISK_SHA256=93a1425c67bb89f58a0dcb9fc823ec93f6472214f221e667a70b67c6a6e061a1
+HYOS_META_OVERLAY_URL=https://github.com/KernelSU-Modules-Repo/meta-overlayfs/releases/download/v1.3.1/meta-overlayfs-13100-1.3.1.zip
+HYOS_META_OVERLAY_SHA256=279d85a6a35724dfcf8aa1137a9630c7e989e154b94543517c539ee70f9b8811
+HYOS_RUST_LAUNCHER_URL=https://modscenter.org/api/modules/hyperos-rust-launcher-mod/download/b2c7c39b-a9f6-4db9-969c-955e4c47980f
+HYOS_RUST_LAUNCHER_SHA256=07bbcd31bac3f382709c239c786fab713106be6e9a6bb54dee9be05ef4bc0129
 # Android SDK build-tools 37.0.0 (apksigner and zipalign; Linux x86_64 only): SHA-1
 # 70954e99f4c3d9d46ee70fa32624672fe7cd6ebe published in Google's repository2-3.xml.
 HYOS_BUILD_TOOLS_VERSION=37.0.0

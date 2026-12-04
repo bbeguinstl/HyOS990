@@ -20,7 +20,7 @@ build_props="$vendor/build.prop"
 # Keep the release's rectangle on the S20+ and use the target vendor's native
 # sensor center and radius on the S20 and S20 Ultra.
 case "$HYOS_DEVICE" in
-    y2s) fod_rect=566,2327,874,2636 ;;
+    y2s|y2slte) fod_rect=566,2327,874,2636 ;;
     *)
         sensor=$(sed -n 's/^ro.vendor.fingerprint.sensor_location=//p' "$build_props")
         [[ $sensor =~ ^([1-9][0-9]*)\|([1-9][0-9]*)\|([1-9][0-9]*)$ ]] ||

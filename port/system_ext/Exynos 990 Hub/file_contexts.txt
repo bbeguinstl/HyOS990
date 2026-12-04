@@ -1,0 +1,2 @@
+/system_ext/priv-app/Exynos990Hub(/.*)? u:object_r:system_file:s0
+/system_ext/etc/permissions/privapp-permissions-exynos990-hub\.xml u:object_r:system_file:s0

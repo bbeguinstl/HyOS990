@@ -1,0 +1,3 @@
+/system_ext/app/(HyperCeiler|HyperLight|FingerprintCatalogue|KernelSU-Next)(/.*)? u:object_r:system_file:s0
+/system_ext/etc/hyos/customization(/.*)? u:object_r:system_file:s0
+/system_ext/etc/init/hyos-customization\.rc u:object_r:system_file:s0

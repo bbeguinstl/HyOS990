@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.hyos.exynoshub">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <queries>
+        <package android:name="com.sevtinge.hyperceiler" />
+        <package android:name="com.kiminonawa.HyperLight" />
+        <package android:name="com.custombeta.fingerprintcataloge" />
+        <package android:name="com.miui.home.kashi.ext" />
+        <package android:name="com.rifsxd.ksunext" />
+        <package android:name="com.android.updater" />
+    </queries>
+    <application android:label="Exynos 990 Hub" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".HubActivity" android:exported="true" />
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+        <provider android:name=".ReportProvider" android:authorities="io.hyos.exynoshub.reports"
+            android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

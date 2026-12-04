@@ -1,5 +1,8 @@
 # Instructions for Claude — HyOS990
 
+This branch adds the standalone SM-G985F build and Exynos 990 Hub to the fork. The Hub's new
+runtime requires separate on-device boot and update validation for each Exynos model.
+
 After 0.2.3, distribute updates through each model's virtual A/B OTA channel. See `docs/ota-updater.md` for
 the current partition limits and device validation.
 

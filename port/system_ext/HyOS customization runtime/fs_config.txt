@@ -1,0 +1,16 @@
+system_ext/app/HyperCeiler 0 0 755 capabilities=0x0
+system_ext/app/HyperCeiler/HyperCeiler.apk 0 0 644 capabilities=0x0
+system_ext/app/HyperLight 0 0 755 capabilities=0x0
+system_ext/app/HyperLight/HyperLight.apk 0 0 644 capabilities=0x0
+system_ext/app/FingerprintCatalogue 0 0 755 capabilities=0x0
+system_ext/app/FingerprintCatalogue/FingerprintCatalogue.apk 0 0 644 capabilities=0x0
+system_ext/app/KernelSU-Next 0 0 755 capabilities=0x0
+system_ext/app/KernelSU-Next/KernelSU-Next.apk 0 0 644 capabilities=0x0
+system_ext/etc/hyos/customization 0 0 755 capabilities=0x0
+system_ext/etc/hyos/customization/setup.sh 0 0 755 capabilities=0x0
+system_ext/etc/hyos/customization/ksud 0 0 755 capabilities=0x0
+system_ext/etc/hyos/customization/Vector.zip 0 0 644 capabilities=0x0
+system_ext/etc/hyos/customization/NeoZygisk.zip 0 0 644 capabilities=0x0
+system_ext/etc/hyos/customization/meta-overlayfs.zip 0 0 644 capabilities=0x0
+system_ext/etc/hyos/customization/NOTICE.md 0 0 644 capabilities=0x0
+system_ext/etc/init/hyos-customization.rc 0 0 644 capabilities=0x0

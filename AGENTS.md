@@ -1,5 +1,20 @@
 # HyOS990 project guidelines and record
 
+- 04/12/2026 — Added the independent SM-G985F (`y2slte`) build on the fork's 0.2.3 base.
+  Pin the Xiaomi donor and the shared y2s LineageOS vendor, use direct kernel boot and the
+  device's own OTA manifest. The user confirmed the prior Wi-Fi fix worked across the released
+  targets and reported soft reboots after installing the upstream 0.2.8 on the S20+ LTE.
+  Start this work from the fork baseline with the existing tested Wi-Fi change.
+  Exynos 990 Hub adds a row to the original Settings activity below My device. It has guided
+  Wi-Fi, fingerprint, and SIM diagnostics, a preview and share flow, boot history, OTA identity,
+  and TrueType/OpenType import through a reversible KernelSU font module. HyperCeiler,
+  HyperLight, and Fingerprint Catalogue use their original signed APKs and the pinned Vector
+  API 102 runtime with separate initial hook scopes. Device validation is pending.
+  Disable the ShitBootloader slot module for the direct-boot build and keep the model-specific
+  virtual A/B layout. Package the LTE kernel and DTBO in the companion OrangeFox tar.
+  The clean SM-G985F installation also includes a port-signed Rust launcher and its original
+  companion APK. Existing installations retain the Xiaomi launcher signing identity.
+
 - 04/12/2026 — The README identifies this branch as the x1sxxx port (SM-G981B) and links its
   recovery and OTA branches. Future HyOS990 Unofficial updates use the virtual A/B OTA channel for
   each target. The 0.2.3 recovery ZIPs are the existing installation packages. Validate the
