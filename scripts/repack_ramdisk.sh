@@ -16,7 +16,7 @@
 #
 # Usage: scripts/repack_ramdisk.sh y2s|y2slte|z3s|x1slte [--base IMAGE] [--output IMAGE] [--compress keep|xz|gzip|lz4]
 #        z3s and x1slte need --device-tree DIR (prepare_device.sh) and --header-base LINEAGE_RECOVERY.
-#        y2s also accepts both arguments to use a rebuilt kernel and the pinned boot header.
+#        y2s and y2slte also accept both arguments to use a rebuilt kernel and the pinned boot header.
 #        HYOS990_DIR (default ../HyOS990) supplies bootimg.sh, avbroot and the key.
 set -Eeuo pipefail
 root=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
@@ -58,7 +58,7 @@ if [[ -z $base ]]; then
 fi
 [[ -f $base ]] || fail "base image missing: $base"
 kernel_args=()
-if [[ $variant == z3s || $variant == x1slte || ( $variant == y2s && -n $dev$header_base ) ]]; then
+if [[ $variant == z3s || $variant == x1slte || ( ( $variant == y2s || $variant == y2slte ) && -n $dev$header_base ) ]]; then
     [[ -n $dev && -f $header_base ]] || fail "$variant needs a prepared device tree and a LineageOS recovery header."
     source "$hyos/scripts/dependencies.sh"
     source "$hyos/scripts/device.sh"
@@ -73,7 +73,7 @@ if [[ $variant == z3s || $variant == x1slte || ( $variant == y2s && -n $dev$head
     (cd "$kernel" && sha256sum -c --quiet SHA256SUMS)
     kernel_args=(--kernel "$kernel/Image" --dtb "$kernel/dtb.img" --recovery-dtbo "$kernel/dtbo.img")
 else
-    [[ -z $dev && -z $header_base ]] || fail 'device tree and header overrides are only used for z3s, x1slte and y2s.'
+    [[ -z $dev && -z $header_base ]] || fail 'pass both --device-tree and --header-base to replace the recovery kernel.'
     dev="$root/device/samsung/y2s"
     header_base=$base
 fi

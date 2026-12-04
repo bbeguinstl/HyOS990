@@ -1,5 +1,8 @@
 # Rules and record — OrangeFox_y2s
 
+- 04/12/2026 — Prepare and repack the SM-G985F recovery using the fork's direct-boot LTE
+  kernel, LTE DTBO and pinned y2s LineageOS recovery header. Keep the upstream ramdisk credit.
+
 - 03/12/2026 — Added a y2s staging and recovery-header override for the SM-G986B build
   in `HyOS990-Unofficial`. It uses the device's rebuilt kernel and the verified 21 November
   LineageOS recovery header. Legacy y2s ramdisk-only rebuilds still accept a CI image.

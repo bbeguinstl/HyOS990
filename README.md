@@ -1,7 +1,8 @@
 # OrangeFox Recovery for HyOS990
 
-This branch contains OrangeFox Recovery for the Galaxy S20+ 5G Exynos (SM-G986B, `y2sxxx`).
-Use it with the [matching HyOS990 port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-y2s).
+This branch contains OrangeFox Recovery for the Galaxy S20+ LTE Exynos (SM-G985F, `y2slte`).
+It pairs the OrangeFox ramdisk with the LTE kernel and DTBO for the direct-boot build.
+Use it with the [matching HyOS990 Unofficial port](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/port-y2slte).
 
 HyOS990 uses OrangeFox Recovery (`fox_12.1`) for the Galaxy S20+ (`y2s` and `y2slte`),
 [Galaxy S20 Ultra Exynos (`z3s`)](https://github.com/bbeguinstl/HyOS990-Unofficial/tree/orangefox-z3s)
