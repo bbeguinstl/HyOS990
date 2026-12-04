@@ -1,5 +1,8 @@
 # HyOS990 project guidelines and record
 
+- 04/12/2026 — Created the `ota-x1s` branch guide for the SM-G981B. The associated release tag
+  is `x1s` and the Updater reads `ota-x1s.json`. The first x1s OTA still needs on-device validation.
+
 - 04/12/2026 — The README identifies this branch as the x1sxxx port (SM-G981B) and links its
   recovery and OTA branches. Future HyOS990 Unofficial updates use the virtual A/B OTA channel for
   each target. The 0.2.3 recovery ZIPs are the existing installation packages. Validate the
