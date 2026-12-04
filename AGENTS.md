@@ -5,6 +5,8 @@
   the native Exynos 990 Hub row from a static `com.android.settings` scope. The Hub can also
   open from the launcher while Vector is being initialized. The initial y2slte port already
   has its native Settings entry.
+  Pass the build action into the OTA dependency checker so the packaging path can run with
+  unset-variable checking enabled.
 
 - 04/12/2026 — Added the independent SM-G985F (`y2slte`) build on the fork's 0.2.3 base.
   Pin the Xiaomi donor and the shared y2s LineageOS vendor, use direct kernel boot and the

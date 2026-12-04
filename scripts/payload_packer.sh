@@ -25,7 +25,7 @@ while (( $# )); do
     esac
 done
 [[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo 'Error: invalid --jobs.' >&2; exit 2; }
-hyos_check_dependencies ota-payload
+hyos_check_dependencies ota-payload build
 
 base="$HYOS_TOOLS_DIR/ota"
 src="$base/payload_packer-src"
