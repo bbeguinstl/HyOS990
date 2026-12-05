@@ -4,6 +4,10 @@ This branch contains the HyOS990 Unofficial port for the Galaxy S20+ LTE Exynos 
 Use `y2slte` as the build target. Exynos 990 Hub adds diagnostics, system font controls, and
 customization apps to Settings. The installed fork reads the dedicated `y2slte` OTA channel.
 
+The 0.2.4 SM-G985F test build returns to OrangeFox after about two minutes at the boot
+animation on a clean installation. OrangeFox still starts on the test device. The first
+boot remains under investigation.
+
 The Hub is below **My device**. It gathers filtered Wi-Fi, fingerprint and SIM status locally,
 shows recent boots, and displays the installed build's update channel. **System font** previews a
 `.ttf` or `.otf` file, then applies or restores the default UI typeface through KernelSU after a
