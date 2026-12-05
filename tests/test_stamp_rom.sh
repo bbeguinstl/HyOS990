@@ -3,13 +3,15 @@
 # Test of the ROM stamp (scripts/stamp_rom.sh) and of the system/ROM identification module.
 set -Eeuo pipefail
 ROOT=$(cd -- "${BASH_SOURCE[0]%/*}/.." && pwd)
+source "$ROOT/scripts/device.sh"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 failed() { printf 'FAILED: %s\n' "$*" >&2; exit 1; }
 M="$ROOT/port/system/ROM identification"
 
-# Module: device props and contexts, on both targets; reapplication is refused.
+# Module: device props and contexts for each supported target. Reapplication is refused.
 for target in y2s:SM-G986B y2slte:SM-G985F z3s:SM-G988B x1slte:SM-G980F x1s:SM-G981B; do
     dev=${target%%:*} model=${target#*:}
+    hyos_load_device "$dev"
     p="$work/$dev/fs/system"; mkdir -p "$p/system/etc/selinux"
     printf 'ro.build.version.incremental=OS4\n' > "$p/system/build.prop"
     printf 'ro.build.fingerprint u:object_r:build_prop:s0 exact string\n' > "$p/system/etc/selinux/plat_property_contexts"
@@ -17,7 +19,8 @@ for target in y2s:SM-G986B y2slte:SM-G985F z3s:SM-G988B x1slte:SM-G980F x1s:SM-G
     HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev HYOS_DEV_MODEL=${model#SM-} bash "$M/apply.sh"
     grep -qx "ro.hyos.device=$dev" "$p/system/build.prop" || failed "ro.hyos.device in $dev"
     grep -qx "ro.hyos.model=$model" "$p/system/build.prop" || failed "ro.hyos.model in $dev"
-    [[ $(grep -c '^ro\.hyos\.' "$p/system/etc/selinux/plat_property_contexts") == 6 ]] || failed "contexts in $dev"
+    grep -Fqx "ro.hyos.name=$HYOS_DEV_NAME" "$p/system/build.prop" || failed "ro.hyos.name in $dev"
+    [[ $(grep -c '^ro\.hyos\.' "$p/system/etc/selinux/plat_property_contexts") == 7 ]] || failed "contexts in $dev"
     if HYOS_PARTITION_DIR=$p HYOS_DEVICE=$dev HYOS_DEV_MODEL=${model#SM-} bash "$M/apply.sh" 2>/dev/null; then failed "reapplication accepted in $dev"; fi
 done
 

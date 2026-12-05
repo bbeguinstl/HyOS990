@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # From Kashi's HyperOS 4 Launcher Mod (Rust/Flutter) v1.4.
-# Install only its APKs in the initial SM-G985F ROM using the port signing keys.
+# Install its APKs on clean installations using the target's port signing keys.
 set -Eeuo pipefail
 root=$(cd -- "$HYOS_MODULE_DIR/../../.." && pwd)
 source "$root/scripts/dependencies.sh"
-[[ $HYOS_DEVICE == y2slte ]]
 cache="$HYOS_OUT_DIR/downloads/exynos990-hub"
 archive="$cache/RustLauncher.zip"
 mkdir -p "$cache" "$HYOS_BUILD_DIR"

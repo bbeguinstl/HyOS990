@@ -103,6 +103,13 @@ Xiaomi push (`xmpush`, process `:pushservice`) was not changed.
 
 ## Manifest
 
+HyOS990 Unofficial has separate release assets for `x1s`, `x1slte`, `y2s`, `y2slte`,
+and `z3s`. If the configured release asset for the running target returns HTTP 404, the client
+reads the empty channel manifest from that target's `ota-*` branch. This gives the Updater a
+valid no-update response before the first release asset is published. Download offers still
+come from the target's release asset. The Hub opens `com.android.updater.UpdateActivity`,
+the same entry point used in Settings.
+
 URL in `ro.hyos.ota.manifest`, written by `scripts/stamp_rom.sh` from
 `OTA_MANIFEST` in `configs/version.conf` (`{device}` becomes the device; `https://` only). With
 GitHub releases, `https://github.com/OWNER/REPOSITORY/releases/latest/download/ota-{device}.json`

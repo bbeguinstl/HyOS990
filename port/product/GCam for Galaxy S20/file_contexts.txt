@@ -1,0 +1,2 @@
+/product/app/GCam(/.*)? u:object_r:system_file:s0
+/product/etc/hyos/gcam_config\.xml u:object_r:system_file:s0

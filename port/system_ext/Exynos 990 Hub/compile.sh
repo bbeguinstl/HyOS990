@@ -37,11 +37,12 @@ java -cp "$d8" com.android.tools.r8.D8 --min-api 30 --lib "$sdk" --output "$work
 aapt2="$work/aapt2"
 unzip -p "$HYOS_TOOLS_DIR/apk/lib/apktool_$HYOS_APKTOOL_VERSION.jar" prebuilt/linux/aapt2 > "$aapt2"
 chmod 0755 "$aapt2"
-"$aapt2" link -I "$sdk" --manifest "$HYOS_MODULE_DIR/apk/AndroidManifest.xml" --version-code 1 --version-name 1.0 \
-    -o "$hub/Exynos990Hub.apk"
+"$aapt2" compile --dir "$HYOS_MODULE_DIR/apk/res" -o "$work/hub-res.zip"
+"$aapt2" link -I "$sdk" --manifest "$HYOS_MODULE_DIR/apk/AndroidManifest.xml" --version-code 2 --version-name 1.1 \
+    -o "$hub/Exynos990Hub.apk" "$work/hub-res.zip"
 (cd "$work/dex" && zip -q -0 -X "$hub/Exynos990Hub.apk" classes.dex)
 
-# Preserve the original resource table and all DEX entries other than MiuiSettings' classes2.dex.
+# Preserve the original resource table and the DEX files outside Settings and My device.
 source_apk="$HYOS_PARTITION_DIR/priv-app/Settings/Settings.apk"
 digest=2ad1f138457c5f60b045cf41e18babc7e8bcc36c123526f7ddc6ca15b906d655
 candidate="$HYOS_EXTRACT_HYPEROS/fs/system_ext/priv-app/Settings/Settings.apk"
@@ -57,9 +58,17 @@ perl -0pi -e '
 ' "$entry"
 printf '\n' >> "$entry"
 cat "$HYOS_MODULE_DIR/settings-entry.smali" >> "$entry"
+python3 "$HYOS_MODULE_DIR/patch-settings.py" icon "$work/settings-decoded/smali"
 apktool b -q -o "$work/settings-patched.jar" "$work/settings-decoded" >&2
 unzip -p "$work/settings-patched.jar" classes.dex > "$work/settings-dex/classes2.dex"
+cmp -s <(unzip -p "$source_apk" classes3.dex) <(unzip -p "$candidate" classes3.dex) || fail 'My device DEX changed.'
+unzip -p "$source_apk" classes3.dex > "$work/settings-dex/classes.dex"
+(cd "$work/settings-dex" && zip -q -0 -X "$work/my-device-original.jar" classes.dex)
+apktool d -q -r -f -o "$work/my-device-decoded" "$work/my-device-original.jar" >&2
+python3 "$HYOS_MODULE_DIR/patch-settings.py" device "$work/my-device-decoded/smali"
+apktool b -q -o "$work/my-device-patched.jar" "$work/my-device-decoded" >&2
+unzip -p "$work/my-device-patched.jar" classes.dex > "$work/settings-dex/classes3.dex"
 cp -- "$source_apk" "$settings/Settings.apk"
-(cd "$work/settings-dex" && zip -q -X "$settings/Settings.apk" classes2.dex)
+(cd "$work/settings-dex" && zip -q -X "$settings/Settings.apk" classes2.dex classes3.dex)
 cmp -s <(unzip -p "$source_apk" resources.arsc) <(unzip -p "$settings/Settings.apk" resources.arsc) || fail 'Settings resources changed.'
 printf 'Exynos 990 Hub and the native Settings entry built.\n' >&2

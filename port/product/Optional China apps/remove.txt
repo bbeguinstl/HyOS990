@@ -2,3 +2,5 @@
 data-app/MiShop
 data-app/MIUIYoupin
 data-app/MIUIDuokanReader
+data-app/MIUIGameCenter
+data-app/wps-lite

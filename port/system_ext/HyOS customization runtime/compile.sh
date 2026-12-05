@@ -32,8 +32,20 @@ install_apk() {
 install_apk "$(asset "$HYOS_HYPERCEILER_URL" "$HYOS_HYPERCEILER_SHA256" HyperCeiler.apk)" HyperCeiler
 install_apk "$(asset "$HYOS_HYPERLIGHT_URL" "$HYOS_HYPERLIGHT_SHA256" HyperLight.apk)" HyperLight
 install_apk "$(asset "$HYOS_FINGERPRINT_CATALOGUE_URL" "$HYOS_FINGERPRINT_CATALOGUE_SHA256" FingerprintCatalogue.apk)" FingerprintCatalogue
-manager=$(asset "$HYOS_KSUNEXT_MANAGER_URL" "$HYOS_KSUNEXT_MANAGER_SHA256" KernelSU-Next.apk)
+manager="${HYOS_KSUNEXT_MANAGER_APK:-$cache/KernelSU-Next-33554.apk}"
+if ! sha256sum --check --status <<< "$HYOS_KSUNEXT_MANAGER_SHA256  $manager"; then
+    printf 'Provide the pinned KernelSU Next 33554 APK at %s.\n' "$manager" >&2
+    exit 1
+fi
 install_apk "$manager" KernelSU-Next
+# Android does not extract compressed native libraries for apps preinstalled on a read-only partition.
+native="$output/app/KernelSU-Next/lib/arm64"
+mkdir -p "$native"
+for library in libadbroot.so libandroidx.graphics.path.so libkernelsu.so libksud.so; do
+    unzip -p "$manager" "lib/arm64-v8a/$library" > "$native/$library"
+    chmod 0644 "$native/$library"
+    readelf -h "$native/$library" | grep -q 'AArch64'
+done
 unzip -p "$manager" lib/arm64-v8a/libksud.so > "$runtime/ksud"
 chmod 0755 "$runtime/ksud"
 readelf -h "$runtime/ksud" | grep -q 'AArch64'

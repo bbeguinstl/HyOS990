@@ -9,6 +9,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -91,10 +92,10 @@ public final class UpdateQuery {
             response.put("Code", new JSONObject().put("code", 0));
 
             URL base = new URL(manifest);
-            JSONObject m = new JSONObject(download(base));
+            JSONObject m = loadManifest(base, device);
             if (!device.equals(m.optString("device"))) {
-                Log.w(TAG, "manifest for another device: " + m.optString("device"));
-                return response.toString();
+                PartProxy.clear(context);
+                throw new IOException("manifest for another device: " + m.optString("device"));
             }
             boolean ab = !prop("ro.boot.slot_suffix").isEmpty();
             JSONArray builds = m.optJSONArray("builds");
@@ -225,6 +226,22 @@ public final class UpdateQuery {
                 .put("type", "F");
     }
 
+    private static JSONObject loadManifest(URL release, String device) throws IOException, JSONException {
+        try {
+            return new JSONObject(download(release));
+        } catch (FileNotFoundException missingRelease) {
+            String repository = "bbeguinstl/HyOS990-Unofficial";
+            String filename = "ota-" + device + ".json";
+            String expected = "https://github.com/" + repository + "/releases/download/" + device + "/" + filename;
+            if (!expected.equals(release.toExternalForm())) throw missingRelease;
+            URL branch = new URL("https://raw.githubusercontent.com/" + repository + "/ota-" + device + "/" + filename);
+            JSONObject channel = new JSONObject(download(branch));
+            JSONArray builds = channel.getJSONArray("builds");
+            if (builds.length() != 0) throw new IOException("bootstrap OTA manifest must be empty");
+            return channel;
+        }
+    }
+
     private static String download(URL url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) url.openConnection();
         try {
@@ -233,6 +250,7 @@ public final class UpdateQuery {
             c.setInstanceFollowRedirects(true);
             c.setUseCaches(false);
             int code = c.getResponseCode();
+            if (code == HttpURLConnection.HTTP_NOT_FOUND) throw new FileNotFoundException("OTA manifest not found");
             if (code != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + code + " on the manifest");
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];

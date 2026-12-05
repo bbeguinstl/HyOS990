@@ -3,6 +3,7 @@
 # GPL-3.0-or-later; version from the At30c/ShitStockModOrSomething fork):
 #   ro.hyos.device     actual device codename (y2s, y2slte); HyperOS says nezha
 #   ro.hyos.model      Samsung model (SM-G986B, SM-G985F)
+#   ro.hyos.name       Samsung product name for the Hub
 #   ro.hyos.version    ROM version (configs/version.conf)          } stamped on every build
 #   ro.hyos.codename   version codename, if any                    } by the images stage
 #   ro.hyos.timestamp  build time (base for the OTAs)              } (scripts/stamp_rom.sh)
@@ -14,6 +15,7 @@ prop="$HYOS_PARTITION_DIR/system/build.prop"
 ctx="$HYOS_PARTITION_DIR/system/etc/selinux/plat_property_contexts"
 [[ -f $prop && -f $ctx ]] || fail 'system build.prop or plat_property_contexts missing.'
 [[ ${HYOS_DEV_MODEL:-} =~ ^[A-Z0-9]+$ ]] || fail "invalid model for $HYOS_DEVICE"
+[[ -n ${HYOS_DEV_NAME:-} ]] || fail "missing device name for $HYOS_DEVICE"
 model="SM-$HYOS_DEV_MODEL"
 grep -q '^ro\.hyos\.' "$prop" && fail 'build.prop already has ro.hyos.* props (applied twice?)'
 grep -q '^ro\.hyos\.' "$ctx" && fail 'plat_property_contexts already declares ro.hyos.*'
@@ -21,7 +23,8 @@ grep -q '^ro\.hyos\.' "$ctx" && fail 'plat_property_contexts already declares ro
     printf '\n# HyOS990: ROM and device identification (port/system/ROM identification)\n'
     printf 'ro.hyos.device=%s\n' "$HYOS_DEVICE"
     printf 'ro.hyos.model=%s\n' "$model"
+    printf 'ro.hyos.name=%s\n' "$HYOS_DEV_NAME"
 } >> "$prop"
-for p in device model version codename timestamp ota.manifest; do
+for p in device model name version codename timestamp ota.manifest; do
     printf 'ro.hyos.%s u:object_r:build_prop:s0 exact string\n' "$p"
 done >> "$ctx"

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.hardware.biometrics.BiometricManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,7 +25,9 @@ final class Diagnostics {
         WIFI("Wi-Fi", "WifiClientModeImpl", "ClientModeImpl", "WifiMonitor", "wpa_supplicant", "wificond"),
         FINGERPRINT("Fingerprint", "FingerprintService", "BiometricService", "FingerprintManager", "FingerprintHal",
                 "android.hardware.biometrics.fingerprint-service.samsung"),
-        SIM("SIM 2", "RILJ", "UiccController", "UiccSlot", "SubscriptionManagerService", "IccCardProxy");
+        SIM("SIM 2", "RILJ", "UiccController", "UiccSlot", "SubscriptionManagerService", "IccCardProxy"),
+        NFC("NFC", "NfcService", "NfcAdaptation", "NativeNfcManager", "StNfc"),
+        FACE("Face unlock", "FaceService", "MiuiFaceManager", "AONFaceTee", "BiometricService");
 
         final String name;
         final String[] tags;
@@ -57,7 +60,7 @@ final class Diagnostics {
     }
 
     static String identity() {
-        return "Model  " + Build.MODEL + "\nTarget  " + prop("ro.hyos.device")
+        return "Model  " + prop("ro.hyos.model") + "\nTarget  " + prop("ro.hyos.device")
                 + "\nHyOS990  " + prop("ro.hyos.version") + "\nSlot  " + prop("ro.boot.slot_suffix");
     }
 
@@ -89,6 +92,12 @@ final class Diagnostics {
                     TelephonyManager phone = context.getSystemService(TelephonyManager.class);
                     if (phone == null) return "Telephony unavailable";
                     return "SIM 1  " + simState(phone.getSimState(0)) + "\nSIM 2  " + simState(phone.getSimState(1));
+                case NFC:
+                    NfcAdapter nfc = NfcAdapter.getDefaultAdapter(context);
+                    if (nfc == null) return "NFC service unavailable";
+                    return nfc.isEnabled() ? "NFC enabled" : "NFC disabled";
+                case FACE:
+                    return "Capture logs while trying to add or use a face in Settings.";
             }
         } catch (RuntimeException e) {
             return "Status unavailable";
@@ -170,6 +179,15 @@ final class Diagnostics {
                 if (normalized.contains("cardstate_present") || normalized.contains("sim_state_ready")) return "SIM present event";
                 if (normalized.contains("getsimstatus") || normalized.contains("geticccardstatus")) return "Modem queried SIM state";
                 if (normalized.contains("radio_not_available")) return "Radio service unavailable";
+                break;
+            case NFC:
+                if (normalized.contains("tag discovered")) return "NFC tag discovered";
+                if (normalized.contains("failed") || normalized.contains("not found")) return "NFC service error" + code(normalized);
+                break;
+            case FACE:
+                if (normalized.contains("service init failed")) return "Face service could not initialize";
+                if (normalized.contains("onerror")) return "Face service error" + code(normalized);
+                if (normalized.contains("enroll") && normalized.contains("fail")) return "Face enrollment failed" + code(normalized);
                 break;
         }
         return null;

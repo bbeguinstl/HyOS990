@@ -5,14 +5,18 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -20,6 +24,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -30,11 +35,13 @@ import java.util.zip.ZipOutputStream;
 
 public final class HubActivity extends Activity {
     private static final int PICK_FONT = 401;
-    private static final int CANVAS = Color.rgb(14, 22, 29);
-    private static final int CARD = Color.rgb(25, 39, 50);
-    private static final int TEXT = Color.rgb(239, 246, 249);
-    private static final int MUTED = Color.rgb(173, 192, 204);
-    private static final int ACCENT = Color.rgb(126, 231, 209);
+    private static final int EXPORT_CAMERA = 402;
+    private int canvas;
+    private int card;
+    private int foreground;
+    private int muted;
+    private int accent;
+    private boolean detail;
 
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private LinearLayout screen;
@@ -42,9 +49,22 @@ public final class HubActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(CANVAS);
-        getWindow().setNavigationBarColor(CANVAS);
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        canvas = dark ? 0xff0d1424 : 0xfff2f5fb;
+        card = dark ? 0xff19263b : Color.WHITE;
+        foreground = dark ? 0xffeff5ff : 0xff101d38;
+        muted = dark ? 0xffb0c2dc : 0xff455575;
+        accent = dark ? 0xff8fb7ff : 0xff224cb9;
+        getWindow().setStatusBarColor(canvas);
+        getWindow().setNavigationBarColor(canvas);
+        getWindow().getDecorView().setSystemUiVisibility(dark ? 0
+                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         home();
+    }
+
+    @Override public void onBackPressed() {
+        if (detail) home(); else super.onBackPressed();
     }
 
     @Override protected void onDestroy() {
@@ -53,19 +73,20 @@ public final class HubActivity extends Activity {
     }
 
     private void page(String title, boolean back) {
+        detail = back;
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(CANVAS);
+        scroll.setBackgroundColor(canvas);
         scroll.setFillViewport(true);
         screen = new LinearLayout(this);
         screen.setOrientation(LinearLayout.VERTICAL);
         screen.setPadding(dp(22), dp(12), dp(22), dp(28));
         if (back) {
-            TextView up = text("‹  Exynos 990 Hub", 16, ACCENT, true);
+            TextView up = text("‹  Exynos 990 Hub", 16, accent, true);
             up.setPadding(0, dp(12), 0, dp(12));
             up.setOnClickListener(view -> home());
             screen.addView(up);
         }
-        TextView heading = text(title, 32, TEXT, true);
+        TextView heading = text(title, 32, foreground, true);
         heading.setPadding(0, dp(18), 0, dp(14));
         heading.setAccessibilityHeading(true);
         screen.addView(heading);
@@ -75,6 +96,33 @@ public final class HubActivity extends Activity {
 
     private void home() {
         page("Exynos 990 Hub", false);
+        LinearLayout device = new LinearLayout(this);
+        device.setGravity(Gravity.CENTER_VERTICAL);
+        device.setPadding(dp(16), dp(16), dp(16), dp(16));
+        device.setBackground(cardBackground(20));
+        ImageView chip = new ImageView(this);
+        chip.setImageResource(getApplicationInfo().icon);
+        chip.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        chip.setBackground(cardBackground(12));
+        chip.setClipToOutline(true);
+        device.addView(chip, new LinearLayout.LayoutParams(dp(64), dp(64)));
+        LinearLayout labels = new LinearLayout(this);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setPadding(dp(14), 0, 0, 0);
+        TextView model = text("Galaxy S20 series", 18, foreground, true);
+        TextView build = text("HyOS990 Unofficial", 14, muted, false);
+        labels.addView(model);
+        labels.addView(build);
+        device.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        screen.addView(device);
+        background.execute(() -> {
+            String name = Diagnostics.prop("ro.hyos.name");
+            String version = Diagnostics.prop("ro.hyos.version");
+            runOnUiThread(() -> {
+                if (!"Unavailable".equals(name)) model.setText(name);
+                if (!"Unavailable".equals(version)) build.setText("HyOS990 Unofficial · " + version);
+            });
+        });
         section("DIAGNOSTICS");
         for (Diagnostics.Area area : Diagnostics.Area.values()) {
             row(area.name, Diagnostics.status(this, area), () -> capture(area));
@@ -82,6 +130,7 @@ public final class HubActivity extends Activity {
         section("PORT TOOLS");
         row("Boot history", "Recent Android boot events and kernel uptime", this::bootHistory);
         row("Update channel", "ROM version, device and installer slot", this::updateChannel);
+        row("Camera profile", "Open GCam or export the profile for this model", this::cameraProfile);
         section("CUSTOMIZATION");
         row("System font", "Import a TrueType or OpenType font", this::fonts);
         row("HyperCeiler", "Appearance and behavior", () -> openComponent("com.sevtinge.hyperceiler", "com.sevtinge.hyperceiler.ui.SplashActivity"));
@@ -123,6 +172,8 @@ public final class HubActivity extends Activity {
                 catch (RuntimeException e) { startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); }
                 break;
             case SIM: startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS)); break;
+            case NFC: startActivity(new Intent(Settings.ACTION_NFC_SETTINGS)); break;
+            case FACE: startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS)); break;
         }
     }
 
@@ -197,7 +248,12 @@ public final class HubActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != PICK_FONT || result != RESULT_OK || data == null || data.getData() == null || busy) return;
+        if (result != RESULT_OK || data == null || data.getData() == null || busy) return;
+        if (request == EXPORT_CAMERA) {
+            exportCameraProfile(data);
+            return;
+        }
+        if (request != PICK_FONT) return;
         busy = true;
         background.execute(() -> {
             String error = null;
@@ -209,6 +265,39 @@ public final class HubActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 fonts();
                 if (message != null) Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
+    private void cameraProfile() {
+        page("Camera profile", true);
+        note("In GCam, use its Configs menu to import the XML for your Galaxy.");
+        row("Open GCam", null, () -> launch("com.samsung.android.scan3d"));
+        row("Save camera profile", null, () -> {
+            Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("text/xml").putExtra(Intent.EXTRA_TITLE, "HyOS990-GCam.xml");
+            startActivityForResult(save, EXPORT_CAMERA);
+        });
+    }
+
+    private void exportCameraProfile(Intent data) {
+        busy = true;
+        background.execute(() -> {
+            boolean saved = false;
+            try (OutputStream output = getContentResolver().openOutputStream(data.getData())) {
+                if (output == null) throw new IOException("Document unavailable");
+                Files.copy(new File("/product/etc/hyos/gcam_config.xml").toPath(), output);
+                saved = true;
+            } catch (IOException | RuntimeException ignored) {
+                // The user can choose another document provider or check available storage.
+            }
+            final boolean success = saved;
+            runOnUiThread(() -> {
+                busy = false;
+                if (!isFinishing() && !isDestroyed()) {
+                    Toast.makeText(this, success ? "Camera profile saved." : "Could not save camera profile.",
+                            Toast.LENGTH_SHORT).show();
+                }
             });
         });
     }
@@ -249,7 +338,14 @@ public final class HubActivity extends Activity {
             String value = Diagnostics.identity() + "\n\n" + Diagnostics.prop("ro.hyos.ota.manifest");
             runOnUiThread(() -> info.setText(value));
         });
-        row("Open system updater", null, () -> launch("com.android.updater"));
+        row("Open system updater", null, () -> {
+            Intent update = new Intent().setClassName("com.android.updater", "com.android.updater.UpdateActivity")
+                    .putExtra("caller", "Settings").putExtra("page_label", 1);
+            try { startActivity(update); }
+            catch (RuntimeException e) {
+                Toast.makeText(this, "System Updater could not be opened.", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void customizationStatus() {
@@ -260,9 +356,10 @@ public final class HubActivity extends Activity {
             String state = Diagnostics.prop("sys.hyos.customization");
             String value;
             switch (state) {
-                case "ready": value = "LSPosed is ready and the initial app scopes are configured."; break;
+                case "ready": value = "LSPosed started. The initial app scopes and KernelSU profiles are configured."; break;
                 case "reboot_required": value = "Runtime staged. Restart the phone once to start LSPosed."; break;
                 case "existing_runtime": value = "An existing customization runtime was detected. Its settings were kept."; break;
+                case "profiles_pending": value = "LSPosed is running. Check the app profiles in KernelSU Next."; break;
                 case "disabled": value = "The managed LSPosed runtime is disabled."; break;
                 case "failed": value = "Runtime setup reported an error. A diagnostic report can help identify the cause."; break;
                 default: value = "Runtime status is unavailable.";
@@ -287,14 +384,14 @@ public final class HubActivity extends Activity {
     }
 
     private void section(String heading) {
-        TextView view = text(heading, 13, ACCENT, true);
+        TextView view = text(heading, 13, accent, true);
         view.setPadding(0, dp(18), 0, dp(8));
         view.setAccessibilityHeading(true);
         screen.addView(view);
     }
 
     private TextView note(String message) {
-        TextView view = text(message, 15, MUTED, false);
+        TextView view = text(message, 15, muted, false);
         view.setPadding(0, dp(8), 0, dp(12));
         screen.addView(view);
         return view;
@@ -305,21 +402,26 @@ public final class HubActivity extends Activity {
         entry.setOrientation(LinearLayout.HORIZONTAL);
         entry.setGravity(Gravity.CENTER_VERTICAL);
         entry.setPadding(dp(15), dp(13), dp(15), dp(13));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD);
-        background.setCornerRadius(dp(14));
-        entry.setBackground(background);
+        entry.setBackground(new RippleDrawable(ColorStateList.valueOf(0x338fb7ff), cardBackground(16), null));
+        entry.setMinimumHeight(dp(54));
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
-        labels.addView(text(title, 17, TEXT, true));
-        if (subtitle != null) labels.addView(text(subtitle, 14, MUTED, false));
+        labels.addView(text(title, 17, foreground, true));
+        if (subtitle != null) labels.addView(text(subtitle, 14, muted, false));
         entry.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        entry.addView(text("›", 25, ACCENT, false));
+        entry.addView(text("›", 25, accent, false));
         entry.setFocusable(true);
         entry.setOnClickListener((View view) -> action.run());
         LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(-1, -2);
         layout.bottomMargin = dp(7);
         screen.addView(entry, layout);
+    }
+
+    private GradientDrawable cardBackground(int corner) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(card);
+        drawable.setCornerRadius(dp(corner));
+        return drawable;
     }
 
     private TextView text(String value, int size, int color, boolean bold) {

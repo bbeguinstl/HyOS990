@@ -4,22 +4,19 @@ This branch contains the HyOS990 Unofficial port for the Galaxy S20+ LTE Exynos 
 Use `y2slte` as the build target. Exynos 990 Hub adds diagnostics, system font controls, and
 customization apps to Settings. The installed fork reads the dedicated `y2slte` OTA channel.
 
-The 0.2.4 SM-G985F test build returns to OrangeFox after about two minutes at the boot
-animation on a clean installation. OrangeFox still starts on the test device. The first
-boot remains under investigation.
+The SM-G985F booted the 0.2.4 test with the clean product permissions fix. The next full
+recovery ZIP includes these Rust Launcher permissions. The earlier incremental product
+repair can be reverted using the SM-G985F product rollback.
 
-The launcher repair test introduced an earlier boot failure. Use the SM-G985F product
-rollback to restore the exact original 0.2.4 product image if that repair is installed.
-
-The Hub is below **My device**. It gathers filtered Wi-Fi, fingerprint and SIM status locally,
-shows recent boots, and displays the installed build's update channel. **System font** previews a
+The Hub is below **My device**. It gathers filtered Wi-Fi, fingerprint, SIM, NFC and face unlock
+diagnostics locally, shows recent boots and opens the installed build's update channel. **System font** previews a
 `.ttf` or `.otf` file, then applies or restores the default UI typeface through KernelSU after a
 restart. Apps that bundle their own fonts may keep them.
 
 On a clean installation, the ROM stages KernelSU and the LSPosed components after Android starts.
 Restart once when the Hub shows that the runtime is ready to initialize. Open HyperCeiler,
-HyperLight and Fingerprint Catalogue from the Hub to customize their supported apps. The SM-G985F
-initial build also includes the Rust launcher and its companion.
+HyperLight, Fingerprint Catalogue and the Rust Launcher companion from the Hub. **Camera profile**
+exports the GCam XML for the device. The Hub icon uses [Samsung's Exynos 990 product image](https://semiconductor.samsung.com/processor/mobile-processor/exynos-990/).
 
 Stage-based HyperOS port builder for the Galaxy S20+ (`y2s` and `y2slte`), Galaxy S20 Ultra
 Exynos (`z3s`), and Galaxy S20 LTE (`x1slte`) and 5G (`x1s`) Exynos. Run `build.sh` from the repository root.

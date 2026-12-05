@@ -1,5 +1,25 @@
 # HyOS990 project guidelines and record
 
+- 05/12/2026 — The user confirmed that the clean SM-G985F product permissions repair
+  booted on hardware. Keep the Rust Launcher allowlist in the full OrangeFox builds.
+  The 0.2.5 source is shared by all five Exynos targets. The user requested full recovery
+  packages after 05:30 Brasília time. Keep prior archives, signing keys and validation records.
+  Update the build version through `configs/version.conf`. The five `ota-*` branches contain
+  empty manifests for the pre-release state. Test update checking from Settings and the Hub
+  before publishing an OTA payload.
+  KernelSU Next failed with `UnsatisfiedLinkError: libkernelsu.so not found`. The pinned 33554
+  manager uses the existing KernelSU Next signing certificate and needs its ARM64 libraries
+  alongside the system APK. The user-supplied manager and Hyper X Life V2 boot animation are
+  staged in the shared `out/downloads/exynos990-hub` directory. The ROM stages NeoZygisk and
+  Vector on the first boot. Grant default root profiles only to the four original system APKs
+  with unique owner-user UIDs, preserving any saved profiles. A reboot starts the staged
+  runtime. Zygisk Next's current release terms bar redistribution.
+  NFC on y2slte lacked the existing Samsung NFC module. Its three Lineage vendor bases have
+  the same pinned NFC HAL. Verify a tag read on hardware. The face logs show
+  `vendor.xiaomi.hardware.miface::IMiFace` unavailable and no compatible face HAL in the
+  current Samsung vendor. A face-unlock fix requires a compatible implementation and validation
+  of enrollment and unlock. The Hub can collect filtered reports for both.
+
 - 05/12/2026 — Build the SM-G985F launcher permission test from a clean EROFS image
   using the normal builder and the original product filesystem metadata. Compared
   all 2,371 pre-existing paths for content, owner, mode and extended attributes.

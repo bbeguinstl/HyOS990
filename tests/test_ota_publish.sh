@@ -11,26 +11,15 @@ printf 'version=1.2.3\ndevice=y2slte\nmodel=SM-G985F\ntimestamp=1795000000\n' > 
 head -c 10000 /dev/urandom > "$work/z/data.bin"
 (cd "$work/z" && zip -q -0 "$HYOS_OUT_DIR/package/y2slte/HyOS990_y2slte_20261123.zip" hyos_build_info.txt data.bin)
 printf 'First change\n\nSecond change  \n' > "$work/changelog.txt"
-bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte --changelog "$work/changelog.txt" 2>/dev/null
-d="$HYOS_OUT_DIR/ota/y2slte/1.2.3"
-m="$d/ota-y2slte.json"
-[[ -f $m && -L $HYOS_OUT_DIR/ota/y2slte/latest ]] || failed 'manifest or latest link missing'
 zip="$HYOS_OUT_DIR/package/y2slte/HyOS990_y2slte_20261123.zip"
-[[ $(jq -r .device "$m") == y2slte ]] || failed device
-[[ $(jq -r '.builds[0].version' "$m") == 1.2.3 && $(jq -r '.builds[0].timestamp' "$m") == 1795000000 ]] || failed 'version/timestamp'
-[[ $(jq -r '.builds[0].size' "$m") == $(stat -c %s "$zip") ]] || failed size
-[[ $(jq -r '.builds[0].md5' "$m") == $(md5sum "$zip" | cut -c1-32) ]] || failed md5
-[[ $(jq -r '.builds[0].filename' "$m") == HyOS990_y2slte_1.2.3.zip ]] || failed filename
-[[ $(jq -c '.builds[0].changelog' "$m") == '["First change","Second change"]' ]] || failed changelog
-n=$(jq '.builds[0].parts | length' "$m"); (( n > 1 )) || failed 'parts'
-[[ $(jq '[.builds[0].parts[].size] | add' "$m") == $(stat -c %s "$zip") ]] || failed 'sum of parts'
-cat $(jq -r '.builds[0].parts[].url' "$m" | sed "s|^|$d/|") | cmp - "$zip" || failed 'parts do not reassemble the ZIP'
-# The same version is not prepared twice; a ZIP without build_info is refused.
-if bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte 2>/dev/null; then failed 'repeated version accepted'; fi
+if bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte --zip "$zip" > "$work/refused" 2>&1; then
+    failed 'recovery ZIP accepted in a Virtual A/B channel'
+fi
+grep -Fq 'requires a Virtual A/B payload ZIP' "$work/refused" || failed 'wrong rejection for recovery ZIP'
+# A ZIP without build_info or for another model is refused.
 (cd "$work/z" && zip -q -0 "$work/none.zip" data.bin)
 if bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte --zip "$work/none.zip" 2>/dev/null; then failed 'ZIP without build_info accepted'; fi
 if bash "$ROOT/scripts/ota_publish.sh" prepare --device y2s --zip "$zip" 2>/dev/null; then failed 'wrong device accepted'; fi
-[[ $(jq -c '.builds[0].payload' "$m") == null ]] || failed 'recovery ZIP got an A/B payload'
 # A/B OTA ZIP (scripts/ota_payload.sh layout): picked before the recovery ZIP, with the payload
 # properties and the offset of the stored payload.bin in the manifest.
 mkdir -p "$HYOS_OUT_DIR/ota/y2slte-lineage" "$work/ab"
@@ -41,8 +30,19 @@ printf 'FILE_HASH=%s\nFILE_SIZE=6004\nMETADATA_HASH=%s\nMETADATA_SIZE=100\n' \
 printf 'version=1.2.4\ndevice=y2slte\nmodel=SM-G985F\ntimestamp=1795000100\n' > "$work/ab/hyos_build_info.txt"
 ab="$HYOS_OUT_DIR/ota/y2slte-lineage/HyOS990_y2slte_1.2.4_ota.zip"
 (cd "$work/ab" && zip -q -0 -X "$ab" payload.bin payload_properties.txt hyos_build_info.txt)
-bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte 2>/dev/null || failed 'A/B prepare'
-m="$HYOS_OUT_DIR/ota/y2slte/1.2.4/ota-y2slte.json"
+bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte --changelog "$work/changelog.txt" 2>/dev/null || failed 'A/B prepare'
+d="$HYOS_OUT_DIR/ota/y2slte/1.2.4"
+m="$d/ota-y2slte.json"
+[[ -f $m && -L $HYOS_OUT_DIR/ota/y2slte/latest ]] || failed 'manifest or latest link missing'
+[[ $(jq -r .device "$m") == y2slte ]] || failed device
+[[ $(jq -r '.builds[0].version' "$m") == 1.2.4 && $(jq -r '.builds[0].timestamp' "$m") == 1795000100 ]] || failed 'version/timestamp'
+[[ $(jq -r '.builds[0].size' "$m") == $(stat -c %s "$ab") ]] || failed size
+[[ $(jq -r '.builds[0].md5' "$m") == $(md5sum "$ab" | cut -c1-32) ]] || failed md5
+[[ $(jq -c '.builds[0].changelog' "$m") == '["First change","Second change"]' ]] || failed changelog
+n=$(jq '.builds[0].parts | length' "$m"); (( n > 1 )) || failed 'parts'
+[[ $(jq '[.builds[0].parts[].size] | add' "$m") == $(stat -c %s "$ab") ]] || failed 'sum of parts'
+cat $(jq -r '.builds[0].parts[].url' "$m" | sed "s|^|$d/|") | cmp - "$ab" || failed 'parts do not reassemble the ZIP'
+if bash "$ROOT/scripts/ota_publish.sh" prepare --device y2slte 2>/dev/null; then failed 'repeated version accepted'; fi
 off=$(jq -r '.builds[0].payload.offset' "$m")
 [[ $(tail -c +$((off + 1)) "$ab" | head -c 6004 | cmp - "$work/ab/payload.bin" && echo same) == same ]] || failed 'A/B payload offset'
 [[ $(jq -r '.builds[0].payload.file_size' "$m") == 6004 && $(jq -r '.builds[0].payload.metadata_size' "$m") == 100 ]] || failed 'A/B payload sizes'
