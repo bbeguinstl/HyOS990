@@ -1,5 +1,14 @@
 # HyOS990 project guidelines and record
 
+- 05/12/2026 — Build the SM-G985F launcher permission test from a clean EROFS image
+  using the normal builder and the original product filesystem metadata. Compared
+  all 2,371 pre-existing paths for content, owner, mode and extended attributes.
+  The product root, APEX directory and existing APEX retain their SELinux labels.
+  The only added file gives the Rust Launcher the two missing Android permissions.
+  Verify AVB with the original y2slte key and replay the recovery ZIP over the exact
+  original 0.2.4 product image on the host. The installer updates the fixed-size
+  product partition after checking the model and source digest. Boot validation is pending.
+
 - 05/12/2026 — The incremental SM-G985F launcher repair introduced an earlier boot
   failure. After a successful recovery install, apexd-bootstrap could not read
   `/product/apex`. BoringSSL failed to execute after the runtime APEX was unavailable.
