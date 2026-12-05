@@ -5,6 +5,11 @@
   The ZIP contains the LTE kernel, DTB and DTBO. Its boot ramdisk fstab matches the
   working y2s release byte for byte. Collect the previous boot log from OrangeFox before
   further flashes. The public updater channels remain inactive pending investigation.
+  The recovery last_kmsg shows init returning to recovery after four zygote exits before
+  boot completion. The launcher manifest adds two Android privileged permissions that
+  the donor product allowlist lacks. Add those two entries from Kashi's official module
+  to the launcher allowlist on product. The system_server crash report and a device test
+  are needed to confirm the effect on the observed boot failure.
 
 - 04/12/2026 — Added the independent SM-G985F (`y2slte`) build on the fork's 0.2.3 base.
   Pin the Xiaomi donor and the shared y2s LineageOS vendor, use direct kernel boot and the

@@ -1,1 +1,2 @@
 /product/app/HyperLauncherExt(/.*)? u:object_r:system_file:s0
+/product/etc/permissions/privapp-permissions-rust-launcher\.xml u:object_r:system_file:s0
