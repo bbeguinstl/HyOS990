@@ -8,6 +8,9 @@ The 0.2.4 SM-G985F test build returns to OrangeFox after about two minutes at th
 animation on a clean installation. OrangeFox still starts on the test device. The first
 boot remains under investigation.
 
+The launcher repair test introduced an earlier boot failure. Use the SM-G985F product
+rollback to restore the exact original 0.2.4 product image if that repair is installed.
+
 The Hub is below **My device**. It gathers filtered Wi-Fi, fingerprint and SIM status locally,
 shows recent boots, and displays the installed build's update channel. **System font** previews a
 `.ttf` or `.otf` file, then applies or restores the default UI typeface through KernelSU after a

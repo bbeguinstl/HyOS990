@@ -1,5 +1,16 @@
 # HyOS990 project guidelines and record
 
+- 05/12/2026 — The incremental SM-G985F launcher repair introduced an earlier boot
+  failure. After a successful recovery install, apexd-bootstrap could not read
+  `/product/apex`. BoringSSL failed to execute after the runtime APEX was unavailable.
+  The incremental EROFS tool changed the product root's shared SELinux xattr count
+  from one to zero while keeping the reported xattr size. Use a clean EROFS build
+  with the original file contexts for future product images. The recovery rollback
+  verifies the model and the installed image before restoring the exact original
+  0.2.4 product bytes. The signed partition passed a host rollback round-trip with
+  SHA-256 comparisons at each stage. The original clean-install Zygote failure
+  remains open.
+
 - 05/12/2026 — The SM-G985F returns to OrangeFox after about two minutes at the HyperOS
   boot animation on a clean 0.2.4 installation after Format Data. OrangeFox still starts.
   The ZIP contains the LTE kernel, DTB and DTBO. Its boot ramdisk fstab matches the
