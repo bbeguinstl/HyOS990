@@ -78,7 +78,8 @@ entry() {
     if unzip -Z -1 -- "$zip" payload.bin >/dev/null 2>&1; then
         local props lh nl el off
         props=$(unzip -p -- "$zip" payload_properties.txt)
-        unzip -Z -v -- "$zip" payload.bin | grep -q 'compression method: *none (stored)' || fail 'payload.bin is not stored.'
+        # Read the full listing so unzip does not receive SIGPIPE under pipefail.
+        unzip -Z -v -- "$zip" payload.bin | grep 'compression method: *none (stored)' >/dev/null || fail 'payload.bin is not stored.'
         lh=$(unzip -Z -v -- "$zip" payload.bin | sed -n 's/.*offset of local header from start of archive: *\([0-9]*\).*/\1/p')
         nl=$(od -An -tu2 -j $((lh + 26)) -N 2 -- "$zip" | tr -d ' ')
         el=$(od -An -tu2 -j $((lh + 28)) -N 2 -- "$zip" | tr -d ' ')
